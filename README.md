@@ -2,6 +2,8 @@
 
 **Split expenses. Not friendships.**
 
+![CI](https://github.com/SautrikCh14/splitmate/actions/workflows/ci.yml/badge.svg)
+
 A full-stack group expense manager for trips, flatmates and teams. Add shared expenses, see who owes whom, and settle up with as few payments as possible.
 
 ## Features
@@ -154,3 +156,93 @@ splitmate/
 
 ## Live URL
 splitmate.sautrik.in
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["User / Browser"] --> B["React + Vite Frontend"]
+
+    subgraph Vercel["Vercel - Frontend Hosting"]
+        B
+    end
+
+    B -->|"HTTP Requests / Axios"| C["Express.js REST API"]
+
+    subgraph Render["Render - Backend Hosting"]
+        C --> D["Routes & Middleware"]
+        D --> E["Controllers"]
+        E --> F["Services & Validation"]
+        F --> G["Prisma ORM"]
+    end
+
+    G -->|"Database Queries"| H[("PostgreSQL Database")]
+
+    subgraph Neon["Neon - Database Hosting"]
+        H
+    end
+
+    H -->|"Query Results"| G
+    G --> F
+    F --> E
+    E --> D
+    D -->|"JSON API Response"| B
+
+    style A fill:#64748b,color:#fff,stroke:#475569
+    style B fill:#2563eb,color:#fff,stroke:#1d4ed8
+    style C fill:#16a34a,color:#fff,stroke:#15803d
+    style D fill:#16a34a,color:#fff,stroke:#15803d
+    style E fill:#16a34a,color:#fff,stroke:#15803d
+    style F fill:#16a34a,color:#fff,stroke:#15803d
+    style G fill:#7c3aed,color:#fff,stroke:#6d28d9
+    style H fill:#7c3aed,color:#fff,stroke:#6d28d9
+    ```
+
+## Deployment Architecture
+
+SplitMate uses the following services for production deployment:
+
+- **Vercel:** Hosts the React + Vite frontend.
+- **Render:** Hosts the Express.js backend REST API.
+- **Neon:** Provides the hosted PostgreSQL database.
+
+The frontend communicates with the backend through REST API requests, while the backend uses Prisma ORM to interact with the Neon PostgreSQL database.
+
+```mermaid
+flowchart TD
+    A["User / Browser"] --> B["Frontend"]
+    B --> C["Backend API"]
+    C --> D[("PostgreSQL Database")]
+
+    subgraph Vercel["Vercel"]
+        B
+    end
+
+    subgraph Render["Render"]
+        C
+    end
+
+    subgraph Neon["Neon"]
+        D
+    end
+
+    style A fill:#64748b,color:#fff
+    style B fill:#2563eb,color:#fff
+    style C fill:#16a34a,color:#fff
+    style D fill:#7c3aed,color:#fff
+    ```
+
+## Screenshots
+
+<div align="center">
+
+  <img src="screenshots/landing.png" width="48%" alt="Landing Page"/>
+  <img src="screenshots/dashboard.png" width="48%" alt="Dashboard"/>
+
+  <img src="screenshots/group.png" width="48%" alt="Groups"/>
+  <img src="screenshots/balances.png" width="48%" alt="Balances"/>
+
+  <img src="screenshots/analytics.png" width="48%" alt="Analytics"/>
+
+</div>
+
