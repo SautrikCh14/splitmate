@@ -10,6 +10,8 @@ const matrix = {
   'member:add': ['OWNER', 'ADMIN'],
   'member:remove': ['OWNER', 'ADMIN'],
   'member:set-role': ['OWNER'],
+    // Anyone may edit or delete an expense they added; these roles may change anyone's.
+  'expense:edit-any': ['OWNER', 'ADMIN'],
 };
 
 export function can(role, action) {

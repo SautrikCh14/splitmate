@@ -34,6 +34,11 @@ describe('permissions matrix', () => {
     expect(can('MEMBER', 'member:set-role')).toBe(false);
   });
 
+    it('lets only owners and admins change expenses that other people added', () => {
+    expect(can('OWNER', 'expense:edit-any')).toBe(true);
+    expect(can('ADMIN', 'expense:edit-any')).toBe(true);
+    expect(can('MEMBER', 'expense:edit-any')).toBe(false);
+  });
   it('lets every member leave', () => {
     for (const role of ['OWNER', 'ADMIN', 'MEMBER']) expect(can(role, 'group:leave')).toBe(true);
   });
