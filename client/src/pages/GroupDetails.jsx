@@ -126,7 +126,7 @@ export default function GroupDetails() {
           title="No expenses yet"
           description="Once expenses are added, the history and who owes whom appear here."
         >
-          <Link to="/expenses/new" className={buttonClasses({ variant: 'secondary' })}>
+          <Link to={`/expenses/new?group=${group.id}`} className={buttonClasses({ variant: 'secondary' })}>
             Add expense
           </Link>
         </EmptyState>
