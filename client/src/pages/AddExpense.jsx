@@ -49,7 +49,7 @@ export default function AddExpense() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Load the chosen group's members. When they arrive, everyone is ticked and I am the payer.
+
   const groupId = form.groupId;
   useEffect(() => {
     if (!groupId) return undefined;
@@ -78,12 +78,10 @@ export default function AddExpense() {
   const members = useMemo(() => group?.members ?? [], [group]);
   const currency = group?.currency ?? 'INR';
 
-  // The strict version is what gets saved. The preview one tolerates a missing description.
+
   const strict = useMemo(() => buildExpensePayload(form, members), [form, members]);
   const lenient = useMemo(() => buildExpensePayload(form, members, { forPreview: true }), [form, members]);
 
-  // Ask the server for the split a moment after typing stops. A reply is only shown if it
-  // answers the form as it is now, so a slow reply can never overwrite a newer one.
   const previewJson = lenient.ok ? JSON.stringify(lenient.payload) : null;
   const debouncedJson = useDebouncedValue(previewJson, PREVIEW_DELAY);
 
