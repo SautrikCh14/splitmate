@@ -184,7 +184,7 @@ export default function AddExpense() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (submitting) return; // a second submit while the first is still running does nothing
+    if (submitting) return; 
     setSubmitted(true);
     setFormError('');
     if (!strict.ok) return;
