@@ -120,8 +120,7 @@ export default function AddExpense() {
 
   const amounts = Object.fromEntries((currentPreview?.preview?.splits ?? []).map((split) => [split.userId, split.amount]));
 
-  // Mistakes the person can fix: shown straight away for a value they have typed that is not
-  // valid, and for everything else once they have pressed "Add expense".
+
   const visibleClientErrors = {};
   if (!strict.ok) {
     for (const [key, message] of Object.entries(strict.errors)) {
