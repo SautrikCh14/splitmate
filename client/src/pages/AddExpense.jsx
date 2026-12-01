@@ -170,7 +170,7 @@ export default function AddExpense() {
   }
 
   function changeGroup(id) {
-    // Keep what was typed, but the people belong to the old group, so they are reset.
+
     setForm((current) => ({
       ...emptyForm(id),
       description: current.description,
