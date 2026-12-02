@@ -1,16 +1,12 @@
 
 
-export const MAX_MINOR_UNITS = 1_000_000_000; // the server's limit: 10,000,000.00
-
-// 15050 -> "150.50"
+export const MAX_MINOR_UNITS = 1_000_000_000; 
 export function toInputText(minorUnits) {
   return `${Math.floor(minorUnits / 100)}.${String(minorUnits % 100).padStart(2, '0')}`;
 }
 
 const COMMA_MESSAGE = 'Use digits and a decimal point only, for example 1250.50';
 
-// Reads "150", "150.5", "150.50", ".5" or "150." as digits and at most two decimals.
-// Returns { value } in hundredths, or { error } with a message to show the person.
 function parseHundredths(text, { max, noun, example, tooBig }) {
   const raw = String(text ?? '').trim();
   if (raw === '') return { error: `Enter ${noun}` };
@@ -37,7 +33,6 @@ export function parseMoney(text) {
   return result.error ? { error: result.error } : { minorUnits: result.value };
 }
 
-// A percentage such as "33.33", as hundredths of a percent (3333).
 export function parsePercent(text) {
   const result = parseHundredths(text, {
     max: 10_000,
@@ -48,7 +43,6 @@ export function parsePercent(text) {
   return result.error ? { error: result.error } : { basisPoints: result.value };
 }
 
-// A whole number of shares, 1 to 1000.
 export function parseShares(text) {
   const raw = String(text ?? '').trim();
   if (!/^\d+$/.test(raw) || raw.length > 4 || Number(raw) < 1 || Number(raw) > 1000) {
