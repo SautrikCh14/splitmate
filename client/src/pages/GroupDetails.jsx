@@ -21,6 +21,7 @@ import { useFetch } from '../hooks/useFetch';
 import { deleteGroup, getGroup, leaveGroup } from '../services/groupService';
 import { can } from '../utils/permissions';
 import { getErrorMessage } from '../utils/apiError';
+import GroupExpenses from '../components/expenses/GroupExpenses';
 
 function GroupDetailsSkeleton() {
   return (
@@ -45,29 +46,7 @@ function GroupLoadError({ error, onRetry }) {
   const notFound = error?.response?.status === 404;
 
   return (
-    <Panel>
-      <div role="alert">
-        <EmptyState
-          icon={AlertCircle}
-          title={notFound ? 'We couldn’t find that group' : 'We couldn’t load this group'}
-          description={
-            notFound
-              ? 'It may have been deleted, or you may no longer be a member.'
-              : getErrorMessage(error)
-          }
-        >
-          {notFound ? (
-            <Link to="/groups" className={buttonClasses({ variant: 'secondary' })}>
-              Back to your groups
-            </Link>
-          ) : (
-            <Button variant="secondary" onClick={onRetry}>
-              Try again
-            </Button>
-          )}
-        </EmptyState>
-      </div>
-    </Panel>
+    <GroupExpenses key={`${group.id}-${group.totalExpenses}`} group={group} />
   );
 }
 

@@ -13,6 +13,9 @@ import CreateGroup from './pages/CreateGroup';
 import JoinGroup from './pages/JoinGroup';
 import GroupDetails from './pages/GroupDetails';
 import AddExpense from './pages/AddExpense';
+import AllExpenses from './pages/AllExpenses';
+import ExpenseDetails from './pages/ExpenseDetails';
+import EditExpense from './pages/EditExpense';
 
 export default function App() {
   return (
@@ -39,8 +42,10 @@ export default function App() {
             <Route path="/groups/new" element={<CreateGroup />} />
             <Route path="/groups/join" element={<JoinGroup />} />
             <Route path="/groups/:id" element={<GroupDetails />} />
-            <Route path="/expenses" element={<PagePlaceholder title="All expenses" />} />
-            <Route path="/expenses/new" element={<AddExpense />} />
+            <Route path="/expenses" element={<AllExpenses />} />
+<Route path="/expenses/new" element={<AddExpense />} />
+<Route path="/expenses/:id" element={<ExpenseDetails />} />
+<Route path="/expenses/:id/edit" element={<EditExpense />} />
             <Route path="/balances" element={<PagePlaceholder title="Balances" />} />
             <Route path="/settlements" element={<PagePlaceholder title="Settlements" />} />
             <Route path="/analytics" element={<PagePlaceholder title="Analytics" />} />
