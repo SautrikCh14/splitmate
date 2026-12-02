@@ -56,3 +56,6 @@ export function parseShares(text) {
   }
   return { shares: Number(raw) };
 }
+export function formatPercent(basisPoints) {
+  return `${Math.floor(basisPoints / 100)}.${String(basisPoints % 100).padStart(2, '0')}%`;
+}
