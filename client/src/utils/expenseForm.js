@@ -123,3 +123,32 @@ export function buildExpensePayload(form, members, { forPreview = false } = {}) 
     },
   };
 }
+export function categoryLabel(value) {
+  return CATEGORY_OPTIONS.find((option) => option.value === value)?.label ?? value;
+}
+
+export function formFromExpense(expense) {
+  const selected = {};
+  const values = { EXACT: {}, PERCENTAGE: {}, SHARES: {} };
+
+  for (const split of expense.splits) {
+    selected[split.userId] = true;
+    values.SHARES[split.userId] = '1';
+    if (expense.splitType === 'EXACT') values.EXACT[split.userId] = toInputText(split.amount);
+    if (expense.splitType === 'PERCENTAGE') values.PERCENTAGE[split.userId] = toInputText(split.percentage);
+    if (expense.splitType === 'SHARES') values.SHARES[split.userId] = String(split.shares);
+  }
+
+  return {
+    groupId: expense.groupId,
+    description: expense.description,
+    amount: toInputText(expense.amount),
+    paidById: expense.paidBy.id,
+    date: expense.date,
+    category: expense.category,
+    notes: expense.notes ?? '',
+    splitType: expense.splitType,
+    selected,
+    values,
+  };
+}
