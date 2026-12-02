@@ -1,4 +1,4 @@
-import { parseMoney, parsePercent, parseShares } from './money';
+import { parseMoney, parsePercent, parseShares, toInputText } from './money';
 
 export const CATEGORY_OPTIONS = [
   { value: 'FOOD', label: 'Food' },
