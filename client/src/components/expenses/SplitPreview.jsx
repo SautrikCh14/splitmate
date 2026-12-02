@@ -1,4 +1,5 @@
 import { formatMoney } from '../../utils/formatMoney';
+import { formatPercent } from '../../utils/money';
 
 // What the server says the split will be. Shown as plain text in a polite live region,
 // so people using a screen reader hear it update.
@@ -24,9 +25,7 @@ export default function SplitPreview({ status, preview, message, currency, split
               <span className="truncate">{split.name}</span>
               <span className="flex items-center gap-3">
                 {split.percentage !== null && (
-                  <span className="text-xs text-muted">
-                    {Math.floor(split.percentage / 100)}.{String(split.percentage % 100).padStart(2, '0')}%
-                  </span>
+                  <span className="text-xs text-muted">{formatPercent(split.percentage)}</span>
                 )}
                 {split.shares !== null && (
                   <span className="text-xs text-muted">
