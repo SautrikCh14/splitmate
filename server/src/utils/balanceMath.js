@@ -1,14 +1,12 @@
-// Who owes what inside one group, in whole minor units (paise). Nothing here uses floating point.
-// A positive balance means the group owes that person; a negative one means they owe the group.
+// Who owes what inside one group
 
-const MAX_EXACT_PEOPLE = 16; // above this, the exact search is skipped and a fast method is used
+const MAX_EXACT_PEOPLE = 16; 
 
 function checkAmount(value, what) {
   if (!Number.isSafeInteger(value)) throw new Error(`${what} must be a whole number of paise`);
 }
 
-// Net balance of every person: what they paid, minus what they owe, adjusted by payments made
-// between members. Cancelled ("voided") payments are ignored.
+// Net balance of every person
 export function computeNetBalances({ memberIds = [], expenses = [], settlements = [] }) {
   const net = new Map(memberIds.map((id) => [id, 0]));
   const add = (userId, amount) => net.set(userId, (net.get(userId) ?? 0) + amount);
@@ -31,16 +29,13 @@ export function computeNetBalances({ memberIds = [], expenses = [], settlements 
   return net;
 }
 
-// Every expense and payment moves money from one person to another, so a group's balances must
-// always add up to exactly zero. If they do not, the stored data is inconsistent.
 export function assertBalanced(net) {
   let sum = 0;
   for (const value of net.values()) sum += value;
   if (sum !== 0) throw new Error(`Balances add up to ${sum} instead of 0, so some data is inconsistent`);
 }
 
-// Who owes whom, pair by pair. Each pair of people appears at most once, netted in one direction:
-// if Alex owes Rahul 500 and Rahul owes Alex 200, the result is "Alex owes Rahul 300".
+// Who owes whom, pair by pair
 export function computePairwiseDebts({ expenses = [], settlements = [] }) {
   const signed = new Map(); // "low|high" -> amount the lower id owes the higher id (negative: the reverse)
   const addDebt = (debtorId, creditorId, amount) => {
@@ -98,12 +93,7 @@ function settleGreedily(entries) {
   return transfers;
 }
 
-// The fewest payments that settle everyone. A group of k people whose balances add up to zero can
-// always be settled with k - 1 payments, so the best plan splits the people into as many separate
-// zero-sum clusters as possible. For groups up to 16 people with a balance, that split is found
-// exactly (a search over subsets), so the answer is the true minimum. Larger groups use a fast
-// greedy plan that is never worse than k - 1 payments.
-// `order` lists people in priority order (the group's join order) and breaks every tie.
+// The fewest payments that settle everyone
 export function simplifyDebts(net, order = []) {
   assertBalanced(net);
 
