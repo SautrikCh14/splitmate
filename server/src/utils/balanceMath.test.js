@@ -19,7 +19,7 @@ function expense(paidById, amount, people, splitType = 'EQUAL', values = []) {
 }
 const payment = (paidById, paidToId, amount, status = 'COMPLETED') => ({ paidById, paidToId, amount, status });
 
-// Applies payments to balances, to check a settlement plan really settles everyone.
+
 function applyTransfers(balances, transfers) {
   const result = new Map(balances);
   for (const t of transfers) {
@@ -178,9 +178,7 @@ describe('simplified settlements', () => {
   });
 });
 
-// ---------------------------------------------------------------------------------------------
-// Property tests: random groups with random expenses and payments.
-// ---------------------------------------------------------------------------------------------
+
 
 function makeRandom(seed) {
   let state = seed >>> 0;
