@@ -310,9 +310,6 @@ describe('property tests', () => {
 
       const after = computeNetBalances({ memberIds: scenario.ids, expenses: scenario.expenses, settlements: all });
       for (const value of after.values()) expect(value).toBe(0);
-
-      // Some pair debts may remain (a loop such as a owes b, b owes c, c owes a), but they cancel out:
-      // every person is owed exactly as much as they owe.
       const debts = computePairwiseDebts({ expenses: scenario.expenses, settlements: all });
       for (const id of scenario.ids) {
         const { owedToYou, youOwe } = debtsForUser(debts, id);
