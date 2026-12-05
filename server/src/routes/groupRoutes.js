@@ -12,6 +12,7 @@ import {
   addMemberSchema,
   setRoleSchema,
 } from '../validators/memberValidators.js';
+import * as balances from '../controllers/balanceController.js';
 
 const router = Router();
 
@@ -25,6 +26,8 @@ router.post('/join', joinLimiter, validate(joinGroupSchema), members.joinGroup);
 router.get('/:id', loadMembership, requirePermission('group:view'), groups.getGroup);
 router.put('/:id', loadMembership, requirePermission('group:edit'), validate(updateGroupSchema), groups.updateGroup);
 router.delete('/:id', loadMembership, requirePermission('group:delete'), groups.deleteGroup);
+router.get('/:id/balances', loadMembership, requirePermission('group:view'), balances.getGroupBalances);
+router.get('/:id/simplified-settlements', loadMembership, requirePermission('group:view'), balances.getSimplifiedSettlements);
 
 router.post(
   '/:id/invite/regenerate',
