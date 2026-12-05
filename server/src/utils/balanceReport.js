@@ -1,10 +1,9 @@
-// Turns a group's ledger (members, expenses, payments) into the figures the screens show.
-// No database access in here, so every rule can be tested on its own.
+
 import { assertBalanced, computeNetBalances, computePairwiseDebts, simplifyDebts } from './balanceMath.js';
 
 const FORMER_MEMBER = 'Former member';
 
-// ledger: { id, name, currency, members: [{ userId, name }] in join order, expenses, settlements }
+
 function netOf(ledger) {
   return computeNetBalances({
     memberIds: ledger.members.map((member) => member.userId),
@@ -18,8 +17,6 @@ const nameLookup = (ledger) => {
   return (userId) => names.get(userId) ?? FORMER_MEMBER;
 };
 
-// Used by the rules for leaving, removing and deleting. Deliberately does not insist that the
-// balances add up, so a rule can still say "no" if the data is odd.
 export function userHasBalance(ledger, userId) {
   return (netOf(ledger).get(userId) ?? 0) !== 0;
 }
@@ -33,8 +30,7 @@ export function shapeGroupBalances(ledger, myUserId) {
   assertBalanced(net);
   const nameOf = nameLookup(ledger);
 
-  // `debts` is the detailed pair-by-pair history. The lists people act on ("owes you", "you owe")
-  // come from the settlement plan instead, so paying the plan really does clear them.
+ 
   const debts = computePairwiseDebts({ expenses: ledger.expenses, settlements: ledger.settlements });
   const plan = simplifyDebts(net, ledger.members.map((member) => member.userId));
 
@@ -74,8 +70,6 @@ export function shapeSimplifiedSettlements(ledger) {
   };
 }
 
-// Everything the dashboard and the Balances page need across all of a person's groups.
-// Totals are kept apart by currency, because adding rupees to dollars would be meaningless.
 export function shapeUserSummary(ledgers, myUserId) {
   const byCurrency = new Map();
   const groups = [];
