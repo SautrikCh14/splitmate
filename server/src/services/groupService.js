@@ -132,14 +132,9 @@ export async function updateGroup(groupId, data, membership) {
 }
 
 export async function deleteGroup(groupId) {
-  // Deleting a group erases its expenses and payments for everyone. Until the balance
-  // engine exists (Phase 7), the safe rule is: only a group with no money records can go.
-  const [expenseCount, settlementCount] = await Promise.all([
-    prisma.expense.count({ where: { groupId } }),
-    prisma.settlement.count({ where: { groupId } }),
-  ]);
-  if (expenseCount > 0 || settlementCount > 0) {
-    throw new AppError(409, 'This group has expenses or payments recorded, so it cannot be deleted yet.');
+
+  if (!(await groupHasNoBalances(groupId))) {
+    throw new AppError(409, 'Everyone must be settled up before a group can be deleted.');
   }
 
   await prisma.group.delete({ where: { id: groupId } });
