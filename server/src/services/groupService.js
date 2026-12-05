@@ -2,6 +2,7 @@ import { prisma } from '../config/db.js';
 import { AppError } from '../utils/AppError.js';
 import { can } from '../utils/permissions.js';
 import { generateInviteCode } from '../utils/generateInviteCode.js';
+import { groupHasNoBalances } from './balanceService.js';
 
 const MAX_CODE_ATTEMPTS = 5;
 
