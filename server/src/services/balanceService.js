@@ -8,8 +8,7 @@ import {
   userHasBalance,
 } from '../utils/balanceReport.js';
 
-// Loads everything needed to work out balances for some groups, in three queries however many
-// groups there are. Members come in join order, which settles every tie the same way each time.
+
 async function loadLedgers(groupIds) {
   const [groups, expenses, settlements] = await Promise.all([
     prisma.group.findMany({
