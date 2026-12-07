@@ -1,53 +1,57 @@
+import { useState } from 'react';
 import Panel from '../ui/Panel';
+import CurrencySwitch from '../balances/CurrencySwitch';
 import { formatMoney } from '../../utils/formatMoney';
+import { balanceTone, EMPTY_SUMMARY, pickSummary, TONE_CLASS } from '../../utils/balances';
 import { cn } from '../../utils/cn';
 
 const labelClass = 'text-xs font-semibold uppercase tracking-widest text-muted';
 
-export default function BalanceSummary({ summary }) {
-  // Later this comes straight from the backend; computed here only for the placeholder.
-  const net = summary.owedToYou - summary.youOwe;
+// `summaries` has one entry per currency; the figures shown are for one currency at a time.
+export default function BalanceSummary({ summaries, preferredCurrency }) {
+  const [chosen, setChosen] = useState(null);
+  const summary =
+    summaries.find((item) => item.currency === chosen) ??
+    pickSummary(summaries, preferredCurrency) ?? { currency: preferredCurrency ?? 'INR', ...EMPTY_SUMMARY };
+  const money = { currency: summary.currency };
 
   const figures = [
-    { label: 'You owe', value: formatMoney(summary.youOwe), tone: 'text-negative' },
-    { label: 'Owed to you', value: formatMoney(summary.owedToYou), tone: 'text-positive' },
-    { label: 'Group expenses', value: formatMoney(summary.totalGroupExpenses), tone: 'text-ink' },
+    { label: 'You owe', value: formatMoney(summary.youOwe, money), tone: 'text-negative' },
+    { label: 'Owed to you', value: formatMoney(summary.owedToYou, money), tone: 'text-positive' },
+    { label: 'Group expenses', value: formatMoney(summary.totalGroupExpenses, money), tone: 'text-ink' },
   ];
 
   return (
-    <div className="grid gap-5 lg:grid-cols-12">
-      <Panel raised className="lg:col-span-5">
-        <p className={labelClass}>Net balance</p>
-        <p
-          className={cn(
-            'mt-3 font-display text-5xl font-semibold tabular-nums sm:text-6xl',
-            net >= 0 ? 'text-positive' : 'text-negative'
-          )}
-        >
-          {formatMoney(net, { sign: true })}
-        </p>
-        <p className="mt-2 text-sm text-muted">
-          {net >= 0 ? 'Overall, you are owed money' : 'Overall, you owe money'}
-        </p>
-      </Panel>
+    <div className="space-y-4">
+      <CurrencySwitch currencies={summaries.map((item) => item.currency)} value={summary.currency} onChange={setChosen} />
 
-      <Panel className="lg:col-span-7">
-        <dl className="grid h-full gap-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-line">
-          {figures.map((item) => (
-            <div key={item.label} className="sm:px-6 sm:first:pl-0 sm:last:pr-0">
-              <dt className={labelClass}>{item.label}</dt>
-              <dd
-                className={cn(
-                  'mt-3 font-display text-2xl font-semibold tabular-nums',
-                  item.tone
-                )}
-              >
-                {item.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </Panel>
+      <div className="grid gap-5 lg:grid-cols-12">
+        <Panel raised className="lg:col-span-5">
+          <p className={labelClass}>Net balance</p>
+          <p
+            className={cn(
+              'mt-3 font-display text-5xl font-semibold tabular-nums sm:text-6xl',
+              TONE_CLASS[balanceTone(summary.net)]
+            )}
+          >
+            {formatMoney(summary.net, { ...money, sign: true })}
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            {summary.net > 0 ? 'Overall, you are owed money' : summary.net < 0 ? 'Overall, you owe money' : 'You are all square'}
+          </p>
+        </Panel>
+
+        <Panel className="lg:col-span-7">
+          <dl className="grid h-full gap-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-line">
+            {figures.map((item) => (
+              <div key={item.label} className="sm:px-6 sm:first:pl-0 sm:last:pr-0">
+                <dt className={labelClass}>{item.label}</dt>
+                <dd className={cn('mt-3 font-display text-2xl font-semibold tabular-nums', item.tone)}>{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+      </div>
     </div>
   );
 }

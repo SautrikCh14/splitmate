@@ -1,30 +1,44 @@
+import { Link } from 'react-router-dom';
 import Panel from '../ui/Panel';
 import PanelHeader from './PanelHeader';
+import { formatCalendarDate } from '../../utils/formatDate';
 import { formatMoney } from '../../utils/formatMoney';
-import { formatShortDate } from '../../utils/formatDate';
 
-export default function RecentTransactions({ transactions }) {
+export default function RecentTransactions({ expenses }) {
   return (
     <Panel className="lg:col-span-7">
       <PanelHeader title="Recent transactions" to="/expenses" />
-      <ul className="mt-4 divide-y divide-line border-y border-line">
-        {transactions.map((item) => (
-          <li key={item.id} className="flex items-center justify-between gap-4 py-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{item.title}</p>
-              <p className="truncate text-xs text-muted">
-                {item.group} · {item.payer} paid · {formatShortDate(item.date)}
-              </p>
-            </div>
-            <div className="shrink-0 text-right">
-              <p className="text-sm font-semibold tabular-nums">{formatMoney(item.total)}</p>
-              <p className="text-xs tabular-nums text-muted">
-                Your share {formatMoney(item.yourShare)}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      {expenses.length === 0 ? (
+        <p className="mt-4 text-sm text-muted">
+          No expenses yet. <Link to="/expenses/new" className="font-medium text-accent-strong underline">Add the first one</Link>.
+        </p>
+      ) : (
+        <ul className="mt-4 divide-y divide-line border-y border-line">
+          {expenses.map((expense) => (
+            <li key={expense.id}>
+              <Link
+                to={`/expenses/${expense.id}`}
+                className="flex items-center justify-between gap-4 rounded-control py-3 transition hover:bg-accent-soft"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium">{expense.description}</span>
+                  <span className="block truncate text-xs text-muted">
+                    {expense.groupName} · {expense.paidBy.name} paid · {formatCalendarDate(expense.date)}
+                  </span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block text-sm font-semibold tabular-nums">
+                    {formatMoney(expense.amount, { currency: expense.currency })}
+                  </span>
+                  <span className="block text-xs tabular-nums text-muted">
+                    Your share {formatMoney(expense.yourShare, { currency: expense.currency })}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </Panel>
   );
 }
