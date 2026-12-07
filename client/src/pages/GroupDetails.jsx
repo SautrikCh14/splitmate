@@ -9,7 +9,7 @@ import EmptyState from '../components/ui/EmptyState';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import Skeleton from '../components/ui/Skeleton';
 import GroupHeader from '../components/groups/GroupHeader';
-import GroupSummary from '../components/groups/GroupSummary';
+
 import MemberList from '../components/groups/MemberList';
 import MemberManageModal from '../components/groups/MemberManageModal';
 import InvitePanel from '../components/groups/InvitePanel';
@@ -22,6 +22,7 @@ import { deleteGroup, getGroup, leaveGroup } from '../services/groupService';
 import { can } from '../utils/permissions';
 import { getErrorMessage } from '../utils/apiError';
 import GroupExpenses from '../components/expenses/GroupExpenses';
+import GroupMoney from '../components/groups/GroupMoney';
 
 function GroupDetailsSkeleton() {
   return (
@@ -84,7 +85,7 @@ export default function GroupDetails() {
   return (
     <div className="space-y-8">
       <GroupHeader group={group} onEdit={() => setEditOpen(true)} />
-      <GroupSummary group={group} />
+      <GroupMoney key={`${group.id}-${group.totalExpenses}`} group={group} />
 
       <div className="grid gap-5 lg:grid-cols-12">
         <MemberList

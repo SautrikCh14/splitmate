@@ -1,16 +1,27 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Users, HandCoins } from 'lucide-react';
+import { AlertCircle, HandCoins, Plus, Users } from 'lucide-react';
 import { buttonClasses } from '../components/ui/buttonClasses';
-import Badge from '../components/ui/Badge';
+import Button from '../components/ui/Button';
+import Panel from '../components/ui/Panel';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/ui/Skeleton';
 import BalanceSummary from '../components/dashboard/BalanceSummary';
 import SpendingCharts from '../components/dashboard/SpendingCharts';
 import RecentTransactions from '../components/dashboard/RecentTransactions';
 import OutstandingBalances from '../components/dashboard/OutstandingBalances';
 import MyGroups from '../components/dashboard/MyGroups';
 import ActivityFeed from '../components/dashboard/ActivityFeed';
-import { dashboardPlaceholder as data } from '../data/dashboardPlaceholder';
-import { chartsPlaceholder as charts } from '../data/chartsPlaceholder';
 import { useAuth } from '../hooks/useAuth';
+import { useQuery } from '../hooks/useQuery';
+import { getUserSummary } from '../services/balanceService';
+import { listExpenses } from '../services/expenseService';
+import { listGroups } from '../services/groupService';
+import { dashboardPlaceholder } from '../data/dashboardPlaceholder';
+import { chartsPlaceholder } from '../data/chartsPlaceholder';
+import { getErrorMessage } from '../utils/apiError';
+
+const fetchRecent = () => listExpenses({ page: 1, pageSize: 5, sortBy: 'date', order: 'desc' });
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -19,19 +30,48 @@ function getGreeting() {
   return 'Good evening';
 }
 
+// Each part of the dashboard loads on its own, so one failure never blanks the whole page.
+function Loading({ className = 'h-40', label }) {
+  return (
+    <div aria-busy="true" role="status" className={className}>
+      <p className="sr-only">{label}</p>
+      <Skeleton className="h-full w-full" />
+    </div>
+  );
+}
+
+function Failed({ title, error, onRetry, className = '' }) {
+  return (
+    <Panel className={className}>
+      <div role="alert">
+        <EmptyState icon={AlertCircle} title={title} description={getErrorMessage(error)}>
+          <Button variant="secondary" onClick={onRetry}>
+            Try again
+          </Button>
+        </EmptyState>
+      </div>
+    </Panel>
+  );
+}
+
 export default function Dashboard() {
-      const { user } = useAuth();
-      const firstName = user.name.split(' ')[0];
+  const { user } = useAuth();
+  const summary = useQuery(getUserSummary);
+  const groups = useQuery(listGroups);
+  const recent = useQuery(fetchRecent);
+
+  const balances = useMemo(
+    () => new Map((summary.data?.groups ?? []).map((group) => [group.groupId, group.myBalance])),
+    [summary.data]
+  );
+  const firstName = user.name.split(' ')[0];
 
   return (
     <div className="space-y-8">
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <Badge>Placeholder data</Badge>
-          <h1 className="mt-3 font-display text-4xl font-semibold sm:text-5xl">
-            {getGreeting()}, {firstName}.
-          </h1>
-        </div>
+        <h1 className="font-display text-4xl font-semibold sm:text-5xl">
+          {getGreeting()}, {firstName}.
+        </h1>
 
         <div className="flex flex-wrap gap-3">
           <Link to="/expenses/new" className={buttonClasses()}>
@@ -42,22 +82,35 @@ export default function Dashboard() {
             <Users className="h-4 w-4" aria-hidden="true" />
             Create group
           </Link>
-          <Link to="/settlements" className={buttonClasses({ variant: 'secondary' })}>
+          <Link to="/balances" className={buttonClasses({ variant: 'secondary' })}>
             <HandCoins className="h-4 w-4" aria-hidden="true" />
             Settle up
           </Link>
         </div>
       </header>
 
-      <BalanceSummary summary={data.summary} />
+      {summary.loading && <Loading className="h-44" label="Loading your balances…" />}
+      {summary.error && <Failed title="We couldn’t load your balances" error={summary.error} onRetry={summary.reload} />}
+      {summary.data && <BalanceSummary summaries={summary.data.summaries} preferredCurrency={user.preferredCurrency} />}
 
-      <SpendingCharts monthly={charts.monthly} categories={charts.categories} />
+      <div className="space-y-3">
+        <p className="text-xs text-muted">The charts and recent activity below still show sample data.</p>
+        <SpendingCharts monthly={chartsPlaceholder.monthly} categories={chartsPlaceholder.categories} />
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-12">
-        <RecentTransactions transactions={data.transactions} />
-        <OutstandingBalances owedToYou={data.owedToYou} youOwe={data.youOwe} />
-        <MyGroups groups={data.groups} />
-        <ActivityFeed activity={data.activity} />
+        {recent.loading && <Loading className="h-48 lg:col-span-7" label="Loading recent expenses…" />}
+        {recent.error && <Failed className="lg:col-span-7" title="We couldn’t load expenses" error={recent.error} onRetry={recent.reload} />}
+        {recent.data && <RecentTransactions expenses={recent.data.expenses} />}
+
+        {summary.loading && <Loading className="h-48 lg:col-span-5" label="Loading balances…" />}
+        {summary.data && <OutstandingBalances owedToYou={summary.data.owedToYou} youOwe={summary.data.youOwe} />}
+
+        {groups.loading && <Loading className="h-48 lg:col-span-5" label="Loading your groups…" />}
+        {groups.error && <Failed className="lg:col-span-5" title="We couldn’t load your groups" error={groups.error} onRetry={groups.reload} />}
+        {groups.data && <MyGroups groups={groups.data} balances={balances} />}
+
+        <ActivityFeed activity={dashboardPlaceholder.activity} />
       </div>
     </div>
   );

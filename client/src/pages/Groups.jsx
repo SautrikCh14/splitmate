@@ -10,6 +10,8 @@ import GroupList from '../components/groups/GroupList';
 import { useFetch } from '../hooks/useFetch';
 import { listGroups } from '../services/groupService';
 import { getErrorMessage } from '../utils/apiError';
+import { useMemo } from 'react';
+import { getUserSummary } from '../services/balanceService';
 
 function GroupListSkeleton() {
   return (
@@ -35,6 +37,11 @@ function GroupListSkeleton() {
 
 export default function Groups() {
   const { data: groups, error, loading, reload } = useFetch(listGroups);
+    const { data: summary } = useFetch(getUserSummary);
+  const balances = useMemo(
+    () => new Map((summary?.groups ?? []).map((group) => [group.groupId, group.myBalance])),
+    [summary]
+  );
 
   let content;
   if (loading) {
@@ -71,7 +78,7 @@ export default function Groups() {
       </EmptyState>
     );
   } else {
-    content = <GroupList groups={groups} />;
+        content = <GroupList groups={groups} balances={balances} />;
   }
 
   return (
