@@ -1,11 +1,11 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Button from './Button';
 
-export default function Pagination({ page, totalPages, total, onPage }) {
+export default function Pagination({ page, totalPages, total, onPage, singular = 'expense', plural = 'expenses' }) {
   return (
     <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-muted" aria-live="polite">
-        {total} {total === 1 ? 'expense' : 'expenses'}
+        {total} {total === 1 ? singular : plural}
         {totalPages > 1 && ` · Page ${page} of ${totalPages}`}
       </p>
       {totalPages > 1 && (
