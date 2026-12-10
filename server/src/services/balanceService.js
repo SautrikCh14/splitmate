@@ -8,10 +8,9 @@ import {
   userHasBalance,
 } from '../utils/balanceReport.js';
 
-
-async function loadLedgers(groupIds) {
+async function loadLedgers(groupIds, client = prisma) {
   const [groups, expenses, settlements] = await Promise.all([
-    prisma.group.findMany({
+    client.group.findMany({
       where: { id: { in: groupIds } },
       select: {
         id: true,
@@ -23,11 +22,11 @@ async function loadLedgers(groupIds) {
         },
       },
     }),
-    prisma.expense.findMany({
+    client.expense.findMany({
       where: { groupId: { in: groupIds } },
       select: { groupId: true, paidById: true, amount: true, splits: { select: { userId: true, amount: true } } },
     }),
-    prisma.settlement.findMany({
+    client.settlement.findMany({
       where: { groupId: { in: groupIds } },
       select: { groupId: true, paidById: true, paidToId: true, amount: true, status: true },
     }),
@@ -51,8 +50,9 @@ async function loadLedgers(groupIds) {
   return ledgers;
 }
 
-async function loadLedger(groupId) {
-  const ledger = (await loadLedgers([groupId])).get(groupId);
+
+export async function loadLedger(groupId, client = prisma) {
+  const ledger = (await loadLedgers([groupId], client)).get(groupId);
   if (!ledger) throw new AppError(404, 'Group not found');
   return ledger;
 }

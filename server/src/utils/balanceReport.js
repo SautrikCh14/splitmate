@@ -17,6 +17,10 @@ const nameLookup = (ledger) => {
   return (userId) => names.get(userId) ?? FORMER_MEMBER;
 };
 
+
+export function netBalancesOf(ledger) {
+  return netOf(ledger);
+}
 export function userHasBalance(ledger, userId) {
   return (netOf(ledger).get(userId) ?? 0) !== 0;
 }

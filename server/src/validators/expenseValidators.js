@@ -4,7 +4,7 @@ export const EXPENSE_CATEGORIES = ['FOOD', 'TRAVEL', 'SHOPPING', 'ENTERTAINMENT'
 export const SPLIT_TYPES = ['EQUAL', 'EXACT', 'PERCENTAGE', 'SHARES'];
 
 // "2026-11-06": it must be a real calendar day (so no 30 February), between the years 2000 and 2100.
-const isoDate = z
+export const isoDate = z
   .string('Choose a date')
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid date')
   .refine((value) => {
