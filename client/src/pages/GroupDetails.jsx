@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, Receipt } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import Panel from '../components/ui/Panel';
 import Button from '../components/ui/Button';
@@ -9,20 +9,19 @@ import EmptyState from '../components/ui/EmptyState';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import Skeleton from '../components/ui/Skeleton';
 import GroupHeader from '../components/groups/GroupHeader';
-
+import GroupMoney from '../components/groups/GroupMoney';
 import MemberList from '../components/groups/MemberList';
 import MemberManageModal from '../components/groups/MemberManageModal';
 import InvitePanel from '../components/groups/InvitePanel';
 import RegenerateInviteModal from '../components/groups/RegenerateInviteModal';
 import EditGroupModal from '../components/groups/EditGroupModal';
 import GroupDangerZone from '../components/groups/GroupDangerZone';
+import GroupExpenses from '../components/expenses/GroupExpenses';
 import { useAuth } from '../hooks/useAuth';
 import { useFetch } from '../hooks/useFetch';
 import { deleteGroup, getGroup, leaveGroup } from '../services/groupService';
 import { can } from '../utils/permissions';
 import { getErrorMessage } from '../utils/apiError';
-import GroupExpenses from '../components/expenses/GroupExpenses';
-import GroupMoney from '../components/groups/GroupMoney';
 
 function GroupDetailsSkeleton() {
   return (
@@ -47,7 +46,27 @@ function GroupLoadError({ error, onRetry }) {
   const notFound = error?.response?.status === 404;
 
   return (
-    <GroupExpenses key={`${group.id}-${group.totalExpenses}`} group={group} />
+    <Panel>
+      <div role="alert">
+        <EmptyState
+          icon={AlertCircle}
+          title={notFound ? 'We couldn’t find that group' : 'We couldn’t load this group'}
+          description={
+            notFound ? 'It may have been deleted, or you may no longer be a member.' : getErrorMessage(error)
+          }
+        >
+          {notFound ? (
+            <Link to="/groups" className={buttonClasses({ variant: 'secondary' })}>
+              Back to groups
+            </Link>
+          ) : (
+            <Button variant="secondary" onClick={onRetry}>
+              Try again
+            </Button>
+          )}
+        </EmptyState>
+      </div>
+    </Panel>
   );
 }
 
@@ -99,18 +118,7 @@ export default function GroupDetails() {
         )}
       </div>
 
-      <Panel>
-        <h2 className="font-display text-xl font-semibold">Expenses</h2>
-        <EmptyState
-          icon={Receipt}
-          title="No expenses yet"
-          description="Once expenses are added, the history and who owes whom appear here."
-        >
-          <Link to={`/expenses/new?group=${group.id}`} className={buttonClasses({ variant: 'secondary' })}>
-            Add expense
-          </Link>
-        </EmptyState>
-      </Panel>
+      <GroupExpenses key={`${group.id}-${group.totalExpenses}`} group={group} />
 
       <GroupDangerZone group={group} onLeave={() => setLeaveOpen(true)} onDelete={() => setDeleteOpen(true)} />
 

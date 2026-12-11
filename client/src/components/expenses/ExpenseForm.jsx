@@ -210,8 +210,9 @@ export default function ExpenseForm({ expense = null, initialGroupId = '' }) {
     setSubmitting(true);
     try {
       if (editing) {
-        // An expense never moves to another group, so the update does not carry one.
-        const { groupId: _groupId, ...changes } = strict.payload;
+        
+        const changes = { ...strict.payload };
+        delete changes.groupId; 
         await updateExpense(expense.id, changes);
         toast.success(`Updated “${changes.description}”`);
         navigate(`/expenses/${expense.id}`);
