@@ -14,14 +14,16 @@ import MyGroups from '../components/dashboard/MyGroups';
 import ActivityFeed from '../components/dashboard/ActivityFeed';
 import { useAuth } from '../hooks/useAuth';
 import { useQuery } from '../hooks/useQuery';
+import { getAnalytics } from '../services/analyticsService';
 import { getUserSummary } from '../services/balanceService';
 import { listExpenses } from '../services/expenseService';
 import { listGroups } from '../services/groupService';
 import { dashboardPlaceholder } from '../data/dashboardPlaceholder';
-import { chartsPlaceholder } from '../data/chartsPlaceholder';
+import { periodRange } from '../utils/analytics';
 import { getErrorMessage } from '../utils/apiError';
 
 const fetchRecent = () => listExpenses({ page: 1, pageSize: 5, sortBy: 'date', order: 'desc' });
+const fetchTrend = () => getAnalytics(periodRange('6m'));
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -59,6 +61,7 @@ export default function Dashboard() {
   const summary = useQuery(getUserSummary);
   const groups = useQuery(listGroups);
   const recent = useQuery(fetchRecent);
+  const trend = useQuery(fetchTrend);
 
   const balances = useMemo(
     () => new Map((summary.data?.groups ?? []).map((group) => [group.groupId, group.myBalance])),
@@ -93,10 +96,9 @@ export default function Dashboard() {
       {summary.error && <Failed title="We couldn’t load your balances" error={summary.error} onRetry={summary.reload} />}
       {summary.data && <BalanceSummary summaries={summary.data.summaries} preferredCurrency={user.preferredCurrency} />}
 
-      <div className="space-y-3">
-        <p className="text-xs text-muted">The charts and recent activity below still show sample data.</p>
-        <SpendingCharts monthly={chartsPlaceholder.monthly} categories={chartsPlaceholder.categories} />
-      </div>
+      {trend.loading && <Loading className="h-80" label="Loading your spending…" />}
+      {trend.error && <Failed title="We couldn’t load your spending" error={trend.error} onRetry={trend.reload} />}
+      {trend.data && <SpendingCharts analytics={trend.data} />}
 
       <div className="grid gap-5 lg:grid-cols-12">
         {recent.loading && <Loading className="h-48 lg:col-span-7" label="Loading recent expenses…" />}
@@ -110,7 +112,10 @@ export default function Dashboard() {
         {groups.error && <Failed className="lg:col-span-5" title="We couldn’t load your groups" error={groups.error} onRetry={groups.reload} />}
         {groups.data && <MyGroups groups={groups.data} balances={balances} />}
 
-        <ActivityFeed activity={dashboardPlaceholder.activity} />
+        <div className="space-y-2 lg:col-span-7">
+          <p className="text-xs text-muted">The activity feed below still shows sample data.</p>
+          <ActivityFeed activity={dashboardPlaceholder.activity} />
+        </div>
       </div>
     </div>
   );

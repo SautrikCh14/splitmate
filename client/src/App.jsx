@@ -17,6 +17,7 @@ import AllExpenses from './pages/AllExpenses';
 import ExpenseDetails from './pages/ExpenseDetails';
 import EditExpense from './pages/EditExpense';
 import Settlements from './pages/Settlements';
+import Analytics from './pages/Analytics';
 
 export default function App() {
   return (
@@ -49,7 +50,7 @@ export default function App() {
 <Route path="/expenses/:id/edit" element={<EditExpense />} />
             <Route path="/balances" element={<PagePlaceholder title="Balances" />} />
             <Route path="/settlements" element={<Settlements />} />
-            <Route path="/analytics" element={<PagePlaceholder title="Analytics" />} />
+            <Route path="/analytics" element={<Analytics />} />
             <Route path="/profile" element={<PagePlaceholder title="Profile & settings" />} />
           </Route>
         </Route>
