@@ -52,6 +52,7 @@ export default function App() {
             <Route path="/balances" element={<PagePlaceholder title="Balances" />} />
             <Route path="/settlements" element={<Settlements />} />
             <Route path="/analytics" element={<Analytics />} />
+            <Route path="/activity" element={<Activity />} />
             <Route path="/profile" element={<PagePlaceholder title="Profile & settings" />} />
             
           </Route>

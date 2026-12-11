@@ -22,6 +22,7 @@ import { useFetch } from '../hooks/useFetch';
 import { deleteGroup, getGroup, leaveGroup } from '../services/groupService';
 import { can } from '../utils/permissions';
 import { getErrorMessage } from '../utils/apiError';
+import GroupActivity from '../components/groups/GroupActivity';
 
 function GroupDetailsSkeleton() {
   return (
@@ -119,6 +120,7 @@ export default function GroupDetails() {
       </div>
 
       <GroupExpenses key={`${group.id}-${group.totalExpenses}`} group={group} />
+            <GroupActivity key={`${group.id}-${group.totalExpenses}`} group={group} />
 
       <GroupDangerZone group={group} onLeave={() => setLeaveOpen(true)} onDelete={() => setDeleteOpen(true)} />
 
