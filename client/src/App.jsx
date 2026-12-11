@@ -19,6 +19,7 @@ import EditExpense from './pages/EditExpense';
 import Settlements from './pages/Settlements';
 import Analytics from './pages/Analytics';
 import Activity from './pages/Activity';
+import Settings from './pages/Settings';
 
 export default function App() {
   return (
@@ -53,7 +54,8 @@ export default function App() {
             <Route path="/settlements" element={<Settlements />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/activity" element={<Activity />} />
-            <Route path="/profile" element={<PagePlaceholder title="Profile & settings" />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/profile" element={<Settings />} />
             
           </Route>
         </Route>

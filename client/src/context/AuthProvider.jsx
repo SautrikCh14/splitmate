@@ -9,8 +9,6 @@ export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // On page load, ask the server who we are. The HttpOnly cookie travels with the request,
-  // so this is how a login survives a refresh without storing anything in localStorage.
   useEffect(() => {
     let cancelled = false;
 
@@ -31,7 +29,6 @@ export default function AuthProvider({ children }) {
     };
   }, []);
 
-  // The API client fires this when a request comes back 401 (session ended).
   useEffect(() => {
     const handleExpired = () => setUser(null);
     window.addEventListener(AUTH_EXPIRED_EVENT, handleExpired);
@@ -50,9 +47,6 @@ export default function AuthProvider({ children }) {
     return newUser;
   }, []);
 
-  // Clearing the user and leaving the page must commit together. React Router runs
-  // navigation as a low-priority transition, so if the user were cleared on its own the
-  // route guard would redirect to /login before we could reach the landing page.
   const logout = useCallback(async () => {
     await authService.logout();
     startTransition(() => {
@@ -61,9 +55,20 @@ export default function AuthProvider({ children }) {
     });
   }, [navigate]);
 
+  const updateUser = useCallback((changes) => {
+    setUser((current) => (current ? { ...current, ...changes } : current));
+  }, []);
+
+  const signOutLocally = useCallback(() => {
+    startTransition(() => {
+      navigate('/', { replace: true });
+      setUser(null);
+    });
+  }, [navigate]);
+
   const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout]
+    () => ({ user, loading, login, register, logout, updateUser, signOutLocally }),
+    [user, loading, login, register, logout, updateUser, signOutLocally]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
