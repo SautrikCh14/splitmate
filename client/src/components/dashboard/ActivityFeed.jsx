@@ -1,21 +1,18 @@
 import Panel from '../ui/Panel';
 import PanelHeader from './PanelHeader';
+import ActivityList from '../activity/ActivityList';
 
-export default function ActivityFeed({ activity }) {
+export default function ActivityFeed({ activities }) {
   return (
     <Panel className="lg:col-span-7">
-      <PanelHeader title="Recent activity" />
-      <ul className="mt-4 divide-y divide-line border-y border-line">
-        {activity.map((item) => (
-          <li key={item.id} className="flex items-start justify-between gap-4 py-3">
-            <div>
-              <p className="text-sm">{item.text}</p>
-              <p className="text-xs text-muted">{item.group}</p>
-            </div>
-            <p className="shrink-0 text-xs text-muted">{item.when}</p>
-          </li>
-        ))}
-      </ul>
+      <PanelHeader title="Recent activity" to="/activity" />
+      {activities.length === 0 ? (
+        <p className="mt-4 text-sm text-muted">Nothing has happened yet. Add an expense to get things going.</p>
+      ) : (
+        <div className="mt-4">
+          <ActivityList activities={activities} />
+        </div>
+      )}
     </Panel>
   );
 }
