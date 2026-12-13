@@ -14,6 +14,7 @@ import settlementRoutes from './routes/settlementRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
 import activityRoutes from './routes/activityRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
+import exportRoutes from './routes/exportRoutes.js';
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use('/api/settlements', settlementRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/activity', activityRoutes);
 app.use('/api/profile', profileRoutes);
+app.use('/api/exports', exportRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

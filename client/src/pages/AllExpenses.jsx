@@ -10,13 +10,23 @@ import Skeleton from '../components/ui/Skeleton';
 import Pagination from '../components/ui/Pagination';
 import ExpenseFilters from '../components/expenses/ExpenseFilters';
 import ExpenseTable from '../components/expenses/ExpenseTable';
+import ExportButton from '../components/exports/ExportButton';
 import { useQuery } from '../hooks/useQuery';
 import { listExpenses } from '../services/expenseService';
+import { exportExpenses } from '../services/exportService';
 import { getGroup, listGroups } from '../services/groupService';
-import { hasActiveFilters, hasFilterProblem, hasInvalidRange, readFilters, toApiQuery, writeFilters } from '../utils/expenseFilters';
+import {
+  hasActiveFilters,
+  hasFilterProblem,
+  hasInvalidRange,
+  isUsableDate,
+  readFilters,
+  toApiQuery,
+  writeFilters,
+} from '../utils/expenseFilters';
 import { getErrorMessage } from '../utils/apiError';
 
-const SEARCH_DELAY = 400; // milliseconds after the last keystroke before the list updates
+const SEARCH_DELAY = 400;
 
 function ListSkeleton() {
   return (
@@ -36,15 +46,18 @@ export default function AllExpenses() {
   const filters = useMemo(() => readFilters(searchParams), [searchParams]);
   const active = hasActiveFilters(filters);
   const rangeInvalid = hasInvalidRange(filters);
-  const blocked = hasFilterProblem(filters); // an unusable date or a backwards range
+  const blocked = hasFilterProblem(filters);
+  const exportParams = {
+    groupId: filters.group,
+    from: isUsableDate(filters.from) ? filters.from : '',
+    to: isUsableDate(filters.to) ? filters.to : '',
+  };
 
-  // The filters live in the address bar, so the page can be bookmarked and Back works.
   const update = useCallback(
     (changes) => setSearchParams(writeFilters({ ...filters, page: 1, ...changes })),
     [filters, setSearchParams]
   );
 
-  // What is typed in the search box is kept separately until typing pauses.
   const [searchDraft, setSearchDraft] = useState(null);
   useEffect(() => {
     if (searchDraft === null) return undefined;
@@ -69,7 +82,7 @@ export default function AllExpenses() {
   );
   const { data: filterGroup } = useQuery(fetchMembers);
 
-  const shown = data ?? previousData; // keep the last list on screen while a new one loads
+  const shown = data ?? previousData;
   const refreshing = loading && Boolean(shown);
 
   let content;
@@ -126,6 +139,11 @@ export default function AllExpenses() {
         title="All expenses"
         description="Every shared expense from every group you are in, with your share of each."
       >
+        <ExportButton
+          title="Downloads every expense in the selected group and dates"
+          disabled={blocked}
+          onExport={() => exportExpenses(exportParams)}
+        />
         <Link
           to={filters.group ? `/expenses/new?group=${encodeURIComponent(filters.group)}` : '/expenses/new'}
           className={buttonClasses()}
