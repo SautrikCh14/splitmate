@@ -13,6 +13,7 @@ const matrix = {
 
   'expense:edit-any': ['OWNER', 'ADMIN'],
     'settlement:record-any': ['OWNER', 'ADMIN'],
+      'comment:delete-any': ['OWNER', 'ADMIN'],
 };
 
 export function can(role, action) {

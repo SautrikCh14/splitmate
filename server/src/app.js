@@ -15,6 +15,7 @@ import analyticsRoutes from './routes/analyticsRoutes.js';
 import activityRoutes from './routes/activityRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
 import exportRoutes from './routes/exportRoutes.js';
+import commentRoutes from './routes/commentRoutes.js';
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/activity', activityRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/exports', exportRoutes);
+app.use('/api', commentRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
