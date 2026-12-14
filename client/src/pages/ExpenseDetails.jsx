@@ -15,6 +15,7 @@ import { formatCalendarDate } from '../utils/formatDate';
 import { formatMoney } from '../utils/formatMoney';
 import { formatPercent } from '../utils/money';
 import { getErrorMessage } from '../utils/apiError';
+import CommentSection from '../components/comments/CommentSection'; 
 
 const labelClass = 'text-xs font-semibold uppercase tracking-widest text-muted';
 
@@ -156,7 +157,7 @@ export default function ExpenseDetails() {
           <span className="tabular-nums">{formatMoney(expense.amount, currency)}</span>
         </p>
       </Panel>
-
+                <CommentSection expenseId={expense.id} />
       <ConfirmDialog
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
