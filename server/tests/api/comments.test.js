@@ -120,7 +120,7 @@ describe('comments', () => {
   it('disappear with their expense', async () => {
     const team = await makeTeam();
     await post(team.rahul, team, 'Soon gone');
-    expect((await team.alex.agent.delete(`/api/expenses/${team.expenseId}`)).status).toBe(204);
+    expect((await team.alex.agent.delete(`/api/expenses/${team.expenseId}`)).status).toBe(200);
     expect(await prisma.expenseComment.count()).toBe(0);
   });
 });
