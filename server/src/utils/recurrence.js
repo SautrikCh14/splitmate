@@ -61,3 +61,18 @@ export function checkStartDate(startDate, today, maxDaysBack = 31) {
   }
   return null;
 }
+export function upcomingDates({ nextDueDate, frequency, anchorDay, endDate = null, count = 3 }) {
+  const dates = [];
+  let current = nextDueDate;
+  while (dates.length < count && (!endDate || current <= endDate)) {
+    dates.push(current);
+    current = nextOccurrence(current, frequency, anchorDay);
+  }
+  return dates;
+}
+
+export function firstOnOrAfter({ nextDueDate, frequency, anchorDay, today }) {
+  let current = nextDueDate;
+  while (current < today) current = nextOccurrence(current, frequency, anchorDay);
+  return current;
+}
