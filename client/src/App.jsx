@@ -20,6 +20,8 @@ import Settlements from './pages/Settlements';
 import Analytics from './pages/Analytics';
 import Activity from './pages/Activity';
 import Settings from './pages/Settings';
+import Recurring from './pages/Recurring';
+import RecurringEditor from './pages/RecurringEditor';
 
 export default function App() {
   return (
@@ -56,6 +58,9 @@ export default function App() {
             <Route path="/activity" element={<Activity />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Settings />} />
+            <Route path="/recurring" element={<Recurring />} />
+<Route path="/recurring/new" element={<RecurringEditor />} />
+<Route path="/recurring/:id/edit" element={<RecurringEditor />} />
             
           </Route>
         </Route>
