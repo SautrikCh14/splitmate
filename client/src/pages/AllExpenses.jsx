@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Plus, Receipt, SearchX } from 'lucide-react';
+import { AlertCircle, Plus, Receipt, Repeat, SearchX } from 'lucide-react';
 import PageHeader from '../components/layout/PageHeader';
 import Panel from '../components/ui/Panel';
 import Button from '../components/ui/Button';
@@ -139,6 +139,10 @@ export default function AllExpenses() {
         title="All expenses"
         description="Every shared expense from every group you are in, with your share of each."
       >
+                <Link to="/recurring" className={buttonClasses({ variant: 'secondary' })}>
+          <Repeat className="h-4 w-4" aria-hidden="true" />
+          Recurring
+        </Link>
         <ExportButton
           title="Downloads every expense in the selected group and dates"
           disabled={blocked}
