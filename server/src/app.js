@@ -17,6 +17,7 @@ import profileRoutes from './routes/profileRoutes.js';
 import exportRoutes from './routes/exportRoutes.js';
 import commentRoutes from './routes/commentRoutes.js';
 import recurringRoutes from './routes/recurringRoutes.js';
+import passwordResetRoutes from './routes/passwordResetRoutes.js';
 
 const app = express();
 
@@ -45,6 +46,7 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/exports', exportRoutes);
 app.use('/api', commentRoutes);
 app.use('/api/recurring', recurringRoutes);
+app.use('/api/auth', passwordResetRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

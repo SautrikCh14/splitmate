@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const SUPPORTED_CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD'];
 
-const newPassword = z
+export const newPassword = z
   .string('Enter a new password')
   .min(8, 'Use at least 8 characters')
   .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, 'Password is too long (72 bytes maximum)')
