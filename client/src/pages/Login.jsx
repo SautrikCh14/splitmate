@@ -82,19 +82,22 @@ export default function Login() {
         />
 
         <div className="flex items-center justify-between text-sm">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={remember}
-              onChange={(event) => setRemember(event.target.checked)}
-              className="h-4 w-4 accent-accent"
-            />
-            Remember me
-          </label>
-          <Link to="/forgot-password" className="font-medium text-accent-strong underline">
-            Forgot password?
-          </Link>
-        </div>
+  <label className="flex items-center gap-2">
+    <input
+      type="checkbox"
+      checked={remember}
+      onChange={(event) => setRemember(event.target.checked)}
+      className="h-4 w-4 accent-accent"
+    />
+    Remember me
+  </label>
+
+  {import.meta.env.DEV && (
+    <Link to="/forgot-password" className="text-sm font-medium text-accent-strong underline">
+      Forgot your password?
+    </Link>
+  )}
+</div>
 
         <Button type="submit" size="lg" className="w-full" loading={submitting}>
           Log in

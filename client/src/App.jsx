@@ -22,6 +22,8 @@ import Activity from './pages/Activity';
 import Settings from './pages/Settings';
 import Recurring from './pages/Recurring';
 import RecurringEditor from './pages/RecurringEditor';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 
 export default function App() {
   return (
@@ -29,7 +31,7 @@ export default function App() {
       <Routes>
         {/* Public pages */}
         <Route path="/" element={<Landing />} />
-        <Route path="/forgot-password" element={<PagePlaceholder title="Forgot password" />} />
+        
         <Route path="/contact" element={<PagePlaceholder title="Contact" />} />
         <Route path="/privacy" element={<PagePlaceholder title="Privacy Policy" />} />
         <Route path="/terms" element={<PagePlaceholder title="Terms" />} />
@@ -38,6 +40,8 @@ export default function App() {
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+  <Route path="/reset-password" element={<ResetPassword />} />
         </Route>
 
         {/* Only for logged-in users, inside the app shell */}

@@ -9,16 +9,21 @@ export function validateProfile({ name }) {
   return {};
 }
 
+export function passwordProblem(password) {
+  if (Array.from(password).length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters`;
+  if (new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) return `Password is too long (${PASSWORD_MAX_BYTES} bytes maximum)`;
+  if (!/[A-Za-z]/.test(password)) return 'Include at least one letter';
+  if (!/\d/.test(password)) return 'Include at least one number';
+  return '';
+}
+
 export function validateNewPassword({ currentPassword, newPassword, confirmPassword }) {
   const errors = {};
 
   if (!currentPassword) errors.currentPassword = 'Enter your current password';
 
-  if (Array.from(newPassword).length < PASSWORD_MIN) errors.newPassword = `Use at least ${PASSWORD_MIN} characters`;
-  else if (new TextEncoder().encode(newPassword).length > PASSWORD_MAX_BYTES) {
-    errors.newPassword = `Password is too long (${PASSWORD_MAX_BYTES} bytes maximum)`;
-  } else if (!/[A-Za-z]/.test(newPassword)) errors.newPassword = 'Include at least one letter';
-  else if (!/\d/.test(newPassword)) errors.newPassword = 'Include at least one number';
+  const problem = passwordProblem(newPassword);
+  if (problem) errors.newPassword = problem;
   else if (newPassword === currentPassword) errors.newPassword = 'Choose a password different from your current one';
 
   if (confirmPassword !== newPassword) errors.confirmPassword = 'The passwords do not match';
