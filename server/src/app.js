@@ -4,6 +4,9 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
+import { trustProxySetting } from './config/productionChecks.js';
+import { apiLimiter, previewLimiter } from './middleware/limiters.js';
+import { noStore } from './middleware/noStore.js';
 import { requireJsonBody } from './middleware/requireJson.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 import authRoutes from './routes/authRoutes.js';
@@ -21,15 +24,21 @@ import passwordResetRoutes from './routes/passwordResetRoutes.js';
 
 const app = express();
 
+app.set('trust proxy', trustProxySetting(env));
+
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+
+if (env.NODE_ENV !== 'test') {
+  app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+}
+
+app.use('/api', noStore);
+app.use('/api', apiLimiter);
+app.use('/api/expenses/preview', previewLimiter);
 app.use(requireJsonBody);
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
-
-if (env.NODE_ENV !== 'test') {
-  app.use(morgan('dev'));
-}
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'splitmate-api', time: new Date().toISOString() });
