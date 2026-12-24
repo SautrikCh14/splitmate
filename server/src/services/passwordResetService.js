@@ -40,7 +40,7 @@ export async function resetPassword({ token, password }, now = new Date()) {
     });
     if (claimed.count !== 1) throw invalidLink();
 
-    await tx.user.update({ where: { id: user.id }, data: { passwordHash } });
+    await tx.user.update({ where: { id: user.id }, data: { passwordHash, tokenVersion: { increment: 1 } } });
     await tx.passwordResetToken.deleteMany({ where: { userId: user.id, id: { not: record.id } } });
   });
 }
