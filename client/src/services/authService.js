@@ -26,3 +26,6 @@ export async function requestPasswordReset(email) {
 export async function resetPassword({ token, password }) {
   await api.post('/auth/reset-password', { token, password });
 }
+export async function logoutEverywhere() {
+  await api.post('/auth/logout-all');
+}
