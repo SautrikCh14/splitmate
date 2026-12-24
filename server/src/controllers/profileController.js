@@ -1,4 +1,5 @@
 import * as profileService from '../services/profileService.js';
+import { setAuthCookie } from '../utils/authCookie.js';
 
 export async function updateProfile(req, res) {
   const user = await profileService.updateProfile(req.user, req.body);
@@ -6,7 +7,8 @@ export async function updateProfile(req, res) {
 }
 
 export async function changePassword(req, res) {
-  await profileService.changePassword(req.user, req.body);
+  const { tokenVersion } = await profileService.changePassword(req.user, req.body);
+  setAuthCookie(res, { userId: req.user.id, tokenVersion }, req.auth?.remember ?? false);
   res.json({ message: 'Password updated' });
 }
 
