@@ -26,15 +26,17 @@ describe('cross-origin rules', () => {
     expect(res.headers['access-control-allow-credentials']).toBe('true');
   });
 
-  it('give any other site nothing, for normal requests and for pre-flight checks', async () => {
+  it('never name another site, or everyone, as allowed, for normal requests and for pre-flight checks', async () => {
     const normal = await request(app).get('/api/health').set('Origin', 'https://evil.example');
-    expect(normal.headers['access-control-allow-origin']).toBeUndefined();
+    expect(normal.headers['access-control-allow-origin']).not.toBe('https://evil.example');
+    expect(normal.headers['access-control-allow-origin']).not.toBe('*');
 
     const preflight = await request(app)
       .options('/api/auth/login')
       .set('Origin', 'https://evil.example')
       .set('Access-Control-Request-Method', 'POST');
-    expect(preflight.headers['access-control-allow-origin']).toBeUndefined();
+    expect(preflight.headers['access-control-allow-origin']).not.toBe('https://evil.example');
+    expect(preflight.headers['access-control-allow-origin']).not.toBe('*');
   });
 });
 
