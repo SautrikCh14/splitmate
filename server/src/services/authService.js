@@ -4,11 +4,8 @@ import { AppError } from '../utils/AppError.js';
 
 const BCRYPT_ROUNDS = 12;
 
-// Compared against when an email does not exist, so a failed login takes about the same
-// time whether or not the account exists (prevents guessing emails from response times).
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', BCRYPT_ROUNDS);
 
-// The only user fields that ever leave the server. passwordHash is deliberately absent.
 export function toPublicUser(user) {
   return {
     id: user.id,
@@ -27,7 +24,7 @@ export async function registerUser({ name, email, password }) {
 
   try {
     const user = await prisma.user.create({ data: { name, email, passwordHash } });
-    return toPublicUser(user);
+    return { user: toPublicUser(user), tokenVersion: user.tokenVersion };
   } catch (error) {
     if (error.code === 'P2002') {
       throw new AppError(409, 'An account with this email already exists', {
@@ -45,11 +42,21 @@ export async function loginUser({ email, password }) {
   if (!user || user.deletedAt || !passwordMatches) {
     throw new AppError(401, 'Invalid email or password');
   }
-  return toPublicUser(user);
+  return { user: toPublicUser(user), tokenVersion: user.tokenVersion };
 }
 
 export async function findActiveUserById(id) {
   const user = await prisma.user.findUnique({ where: { id } });
   if (!user || user.deletedAt) return null;
   return toPublicUser(user);
+}
+
+export async function findSessionUser(id, tokenVersion) {
+  const user = await prisma.user.findUnique({ where: { id } });
+  if (!user || user.deletedAt || user.tokenVersion !== tokenVersion) return null;
+  return toPublicUser(user);
+}
+
+export async function signOutEverywhere(userId) {
+  await prisma.user.update({ where: { id: userId }, data: { tokenVersion: { increment: 1 } } });
 }
