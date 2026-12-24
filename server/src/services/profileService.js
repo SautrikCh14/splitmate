@@ -38,9 +38,13 @@ export async function changePassword(actor, input) {
   if (!matches) throw fieldError('currentPassword', 'That is not your current password');
 
   const passwordHash = await bcrypt.hash(input.newPassword, BCRYPT_ROUNDS);
-  await prisma.user.update({ where: { id: actor.id }, data: { passwordHash } });
+  const updated = await prisma.user.update({
+    where: { id: actor.id },
+    data: { passwordHash, tokenVersion: { increment: 1 } },
+    select: { tokenVersion: true },
+  });
+  return { tokenVersion: updated.tokenVersion };
 }
-
 export async function deleteAccount(actor, input) {
   const user = await loadActiveUser(actor.id);
   const matches = await bcrypt.compare(input.password, user.passwordHash);
