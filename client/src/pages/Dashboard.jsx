@@ -11,7 +11,6 @@ import SpendingCharts from '../components/dashboard/SpendingCharts';
 import RecentTransactions from '../components/dashboard/RecentTransactions';
 import OutstandingBalances from '../components/dashboard/OutstandingBalances';
 import MyGroups from '../components/dashboard/MyGroups';
-import ActivityFeed from '../components/dashboard/ActivityFeed';
 import { useAuth } from '../hooks/useAuth';
 import { useQuery } from '../hooks/useQuery';
 import { getAnalytics } from '../services/analyticsService';
@@ -112,10 +111,7 @@ export default function Dashboard() {
         {groups.error && <Failed className="lg:col-span-5" title="We couldn’t load your groups" error={groups.error} onRetry={groups.reload} />}
         {groups.data && <MyGroups groups={groups.data} balances={balances} />}
 
-        <div className="space-y-2 lg:col-span-7">
-          <p className="text-xs text-muted">The activity feed below still shows sample data.</p>
-          
-        </div>
+        
       </div>
     </div>
   );
