@@ -18,7 +18,7 @@ import { getAnalytics } from '../services/analyticsService';
 import { getUserSummary } from '../services/balanceService';
 import { listExpenses } from '../services/expenseService';
 import { listGroups } from '../services/groupService';
-import { dashboardPlaceholder } from '../data/dashboardPlaceholder';
+
 import { periodRange } from '../utils/analytics';
 import { getErrorMessage } from '../utils/apiError';
 
@@ -114,7 +114,7 @@ export default function Dashboard() {
 
         <div className="space-y-2 lg:col-span-7">
           <p className="text-xs text-muted">The activity feed below still shows sample data.</p>
-          <ActivityFeed activity={dashboardPlaceholder.activity} />
+          
         </div>
       </div>
     </div>
