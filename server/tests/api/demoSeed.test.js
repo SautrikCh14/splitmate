@@ -63,7 +63,7 @@ describe('the demo data', () => {
 
     const groups = await agent.get('/api/groups');
     expect(groups.status).toBe(200);
-    expect(groups.body.groups).toHaveLength(2);
+    expect(groups.body.groups).toHaveLength(3);
 
     for (const path of ['/api/balances', '/api/analytics', '/api/activity', '/api/settlements', '/api/exports/expenses']) {
       expect((await agent.get(path)).status, path).toBe(200);
