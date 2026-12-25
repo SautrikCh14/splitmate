@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Server tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: splitmate_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      PORT: 5000
+      CLIENT_URL: http://localhost:5173
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/splitmate_test
+      JWT_SECRET: ci-only-value-that-protects-nothing-0123456789
+
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - run: npm ci
+
+      - name: Write the test settings file
+        run: printf 'NODE_ENV=%s\nPORT=%s\nCLIENT_URL=%s\nDATABASE_URL=%s\nJWT_SECRET=%s\n' "$NODE_ENV" "$PORT" "$CLIENT_URL" "$DATABASE_URL" "$JWT_SECRET" > .env.test
+
+      - run: npx prisma generate
+
+      - run: npx prisma migrate deploy
+
+      - run: npm test
+
+  client:
+    name: Client lint, tests and build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Install server packages the client tests import
+        run: npm ci --ignore-scripts
+        working-directory: server
+
+      - run: npm ci
+        working-directory: client
+
+      - run: npm run lint
+        working-directory: client
+
+      - run: npm test
+        working-directory: client
+
+      - run: npm run build
+        working-directory: client
