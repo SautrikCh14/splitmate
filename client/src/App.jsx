@@ -24,6 +24,7 @@ import Recurring from './pages/Recurring';
 import RecurringEditor from './pages/RecurringEditor';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import Balances from './pages/Balances';
 
 export default function App() {
   return (
@@ -65,6 +66,7 @@ export default function App() {
             <Route path="/recurring" element={<Recurring />} />
 <Route path="/recurring/new" element={<RecurringEditor />} />
 <Route path="/recurring/:id/edit" element={<RecurringEditor />} />
+<Route path="/balances" element={<Balances />} />
             
           </Route>
         </Route>
