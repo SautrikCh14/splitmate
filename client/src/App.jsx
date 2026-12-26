@@ -57,7 +57,7 @@ export default function App() {
 <Route path="/expenses/new" element={<AddExpense />} />
 <Route path="/expenses/:id" element={<ExpenseDetails />} />
 <Route path="/expenses/:id/edit" element={<EditExpense />} />
-            <Route path="/balances" element={<PagePlaceholder title="Balances" />} />
+            
             <Route path="/settlements" element={<Settlements />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/activity" element={<Activity />} />
