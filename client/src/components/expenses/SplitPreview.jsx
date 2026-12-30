@@ -1,8 +1,6 @@
 import { formatMoney } from '../../utils/formatMoney';
 import { formatPercent } from '../../utils/money';
 
-// What the server says the split will be. Shown as plain text in a polite live region,
-// so people using a screen reader hear it update.
 export default function SplitPreview({ status, preview, message, currency, splitType }) {
   let body;
 
