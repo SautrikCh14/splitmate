@@ -10,7 +10,7 @@ export default function Footer() {
         </div>
 
         <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
-          <a href="#about" className="text-muted transition hover:text-ink">About</a>
+          <a href="/#about" className="text-muted transition hover:text-ink">About</a>
           <Link to="/contact" className="text-muted transition hover:text-ink">Contact</Link>
           <Link to="/privacy" className="text-muted transition hover:text-ink">Privacy Policy</Link>
           <Link to="/terms" className="text-muted transition hover:text-ink">Terms</Link>
