@@ -151,3 +151,6 @@ splitmate/
 - Recurring dates use UTC.
 - Payments are recorded, not processed. No money moves through the app.
 - Frontend tests do not yet cover every screen.
+
+## Live URL
+splitmate.sautrik.in
