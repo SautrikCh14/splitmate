@@ -1,7 +1,5 @@
 import { cn } from '../../utils/cn';
 
-// Shown only when a person has groups in more than one currency, because rupees and dollars
-// are never added together.
 export default function CurrencySwitch({ currencies, value, onChange }) {
   if (currencies.length < 2) return null;
 
