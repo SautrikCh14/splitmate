@@ -14,7 +14,6 @@ import { getErrorMessage } from '../../utils/apiError';
 
 const RECENT_COUNT = 5;
 
-// The latest expenses of one group, on the group's own page.
 export default function GroupExpenses({ group }) {
   const fetchRecent = useCallback(
     () => listExpenses({ groupId: group.id, page: 1, pageSize: RECENT_COUNT, sortBy: 'date', order: 'desc' }),
