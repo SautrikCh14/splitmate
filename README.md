@@ -104,7 +104,7 @@ cd server
 npm run seed:demo
 ```
 
-Then log in as `aarav@example.com` with the password `Demo@1234`. Other demo users are `diya@`, `kabir@` and `meera@example.com`. These are public demo accounts, so never use them for real data.
+Then log in as `eren@example.com` with the password `Demo@1234`. Other demo users are `mikasa@`, `armin@` and `levi@example.com`. These are public demo accounts, so never use them for real data.
 
 ## Tests
 

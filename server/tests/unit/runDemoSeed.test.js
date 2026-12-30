@@ -85,19 +85,19 @@ describe('filling the groups', () => {
     await runDemoSeed({ ...world, plan });
     const groupCalls = world.calls.filter((call) => kindOf(call) === 'group');
     expect(groupCalls.map((call) => [call.as, call.body])).toEqual([
-      [emailOf('aarav'), { name: 'Goa Trip', currency: 'INR' }],
-      [emailOf('diya'), { name: 'Flat 4B', currency: 'INR' }],
-      [emailOf('aarav'), { name: 'Lisbon Weekend', currency: 'EUR' }],
+      [emailOf('eren'), { name: 'Goa Trip', currency: 'INR' }],
+      [emailOf('mikasa'), { name: 'Flat 4B', currency: 'INR' }],
+      [emailOf('eren'), { name: 'Lisbon Weekend', currency: 'EUR' }],
     ]);
 
     const idOf = (key) => world.created.find((person) => person.email === emailOf(key)).id;
     expect(world.memberships).toEqual([
-      { groupId: 'g1', userId: idOf('diya'), role: 'ADMIN' },
-      { groupId: 'g1', userId: idOf('kabir'), role: 'MEMBER' },
-      { groupId: 'g1', userId: idOf('meera'), role: 'MEMBER' },
-      { groupId: 'g2', userId: idOf('aarav'), role: 'MEMBER' },
-      { groupId: 'g2', userId: idOf('meera'), role: 'MEMBER' },
-      { groupId: 'g3', userId: idOf('diya'), role: 'MEMBER' },
+      { groupId: 'g1', userId: idOf('mikasa'), role: 'ADMIN' },
+      { groupId: 'g1', userId: idOf('armin'), role: 'MEMBER' },
+      { groupId: 'g1', userId: idOf('levi'), role: 'MEMBER' },
+      { groupId: 'g2', userId: idOf('eren'), role: 'MEMBER' },
+      { groupId: 'g2', userId: idOf('levi'), role: 'MEMBER' },
+      { groupId: 'g3', userId: idOf('mikasa'), role: 'MEMBER' },
     ]);
   });
 
@@ -128,7 +128,7 @@ describe('filling the groups', () => {
     commentCalls.forEach((call, index) => expect(call.as).toBe(emailOf(goa.comments[index].by)));
 
     const flatRecurring = world.calls.filter((call) => kindOf(call) === 'recurring');
-    expect(flatRecurring.map((call) => call.as)).toEqual([emailOf('diya'), emailOf('aarav'), emailOf('meera')]);
+    expect(flatRecurring.map((call) => call.as)).toEqual([emailOf('mikasa'), emailOf('eren'), emailOf('levi')]);
   });
 
   it('sends expenses in the shape the server expects, with the right people and values', async () => {
@@ -142,15 +142,15 @@ describe('filling the groups', () => {
       groupId: 'g1',
       description: 'Airport cabs',
       amount: 215000,
-      paidById: idOf('aarav'),
+      paidById: idOf('eren'),
       date: plan.groups[0].expenses[0].date,
       category: 'TRAVEL',
       splitType: 'PERCENTAGE',
       participants: [
-        { userId: idOf('aarav'), value: 4000 },
-        { userId: idOf('diya'), value: 2000 },
-        { userId: idOf('kabir'), value: 2000 },
-        { userId: idOf('meera'), value: 2000 },
+        { userId: idOf('eren'), value: 4000 },
+        { userId: idOf('mikasa'), value: 2000 },
+        { userId: idOf('armin'), value: 2000 },
+        { userId: idOf('levi'), value: 2000 },
       ],
     });
 
@@ -159,7 +159,7 @@ describe('filling the groups', () => {
     expect(hotel).not.toHaveProperty('notes');
 
     const scooters = calls[2].body;
-    expect(scooters.notes).toBe('Kabir and Meera each took a scooter');
+    expect(scooters.notes).toBe('Armin and Levi each took a scooter');
     expect(scooters.participants.map((person) => person.value)).toEqual([1, 1, 2, 2]);
   });
 
@@ -181,7 +181,7 @@ describe('filling the groups', () => {
     const pauses = world.calls.filter((call) => kindOf(call) === 'pause');
     expect(pauses).toHaveLength(1);
     expect(pauses[0].path).toBe('/api/recurring/r3/pause');
-    expect(pauses[0].as).toBe(emailOf('meera'));
+    expect(pauses[0].as).toBe(emailOf('levi'));
 
     const voids = world.calls.filter((call) => kindOf(call) === 'void');
     expect(voids).toHaveLength(1);

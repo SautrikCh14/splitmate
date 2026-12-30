@@ -91,8 +91,8 @@ describe('the demo groups', () => {
 
   it('include an awkward paisa, so the leftover rule is visible', () => {
     const snacks = byKey(plan.groups[0])['goa-snacks'];
-    const result = planSplits({ memberIds: memberKeys(plan.groups[0]), paidById: 'kabir', participants: snacks.participants.map((p) => ({ userId: p.user })), amount: snacks.amount, splitType: 'EQUAL' });
-    expect(result.splits.map((split) => [split.userId, split.amount])).toEqual([['aarav', 42517], ['kabir', 42517], ['meera', 42516]]);
+    const result = planSplits({ memberIds: memberKeys(plan.groups[0]), paidById: 'armin', participants: snacks.participants.map((p) => ({ userId: p.user })), amount: snacks.amount, splitType: 'EQUAL' });
+    expect(result.splits.map((split) => [split.userId, split.amount])).toEqual([['eren', 42517], ['armin', 42517], ['levi', 42516]]);
   });
 });
 
@@ -160,7 +160,7 @@ describe('the demo payments', () => {
     }
   });
 
-  it('leave real debts behind in the Goa trip, owed to Aarav, so the settlement plan has something to show', () => {
+  it('leave real debts behind in the Goa trip, owed to Eren, so the settlement plan has something to show', () => {
     const goa = plan.groups[0];
     const net = netBalances(goa);
     for (const payment of goa.settlements) {
@@ -169,7 +169,7 @@ describe('the demo payments', () => {
         net[payment.to] -= payment.amount;
       }
     }
-    expect(net).toEqual({ aarav: 955483, diya: -330000, kabir: -208967, meera: -416516 });
+    expect(net).toEqual({ eren: 955483, mikasa: -330000, armin: -208967, levi: -416516 });
     expect(Object.values(net).reduce((a, b) => a + b, 0)).toBe(0);
   });
 
@@ -177,9 +177,9 @@ describe('the demo payments', () => {
     expect(plan.groups.flatMap((group) => group.settlements).filter((payment) => payment.voided)).toHaveLength(1);
     const europe = plan.groups[2];
     const net = netBalances(europe);
-    net.aarav += europe.settlements[0].amount;
-    net.diya -= europe.settlements[0].amount;
-    expect(net).toEqual({ aarav: -4755, diya: 4755 });
+    net.eren += europe.settlements[0].amount;
+    net.mikasa -= europe.settlements[0].amount;
+    expect(net).toEqual({ eren: -4755, mikasa: 4755 });
   });
 });
 
