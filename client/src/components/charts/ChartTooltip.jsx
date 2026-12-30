@@ -1,6 +1,5 @@
 import { formatMoney } from '../../utils/formatMoney';
 
-// Shared tooltip for money charts. Values are integer paise.
 export default function ChartTooltip({ active, payload, label }) {
   if (!active || !payload || payload.length === 0) return null;
   const point = payload[0];
