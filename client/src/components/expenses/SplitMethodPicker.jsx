@@ -1,8 +1,6 @@
 import { SPLIT_METHODS } from '../../utils/expenseForm';
 import { cn } from '../../utils/cn';
 
-// Four choices drawn as one segmented control. Underneath they are radio buttons,
-// so the arrow keys work and screen readers announce them as a group.
 export default function SplitMethodPicker({ value, onChange }) {
   return (
     <fieldset>
