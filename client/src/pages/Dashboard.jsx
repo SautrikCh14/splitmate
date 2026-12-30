@@ -11,9 +11,11 @@ import SpendingCharts from '../components/dashboard/SpendingCharts';
 import RecentTransactions from '../components/dashboard/RecentTransactions';
 import OutstandingBalances from '../components/dashboard/OutstandingBalances';
 import MyGroups from '../components/dashboard/MyGroups';
+import ActivityFeed from '../components/dashboard/ActivityFeed';
 import { useAuth } from '../hooks/useAuth';
 import { useQuery } from '../hooks/useQuery';
 import { getAnalytics } from '../services/analyticsService';
+import { listActivity } from '../services/activityService';
 import { getUserSummary } from '../services/balanceService';
 import { listExpenses } from '../services/expenseService';
 import { listGroups } from '../services/groupService';
@@ -23,6 +25,7 @@ import { getErrorMessage } from '../utils/apiError';
 
 const fetchRecent = () => listExpenses({ page: 1, pageSize: 5, sortBy: 'date', order: 'desc' });
 const fetchTrend = () => getAnalytics(periodRange('6m'));
+const fetchActivity = () => listActivity({ page: 1, pageSize: 6 });
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -61,6 +64,7 @@ export default function Dashboard() {
   const groups = useQuery(listGroups);
   const recent = useQuery(fetchRecent);
   const trend = useQuery(fetchTrend);
+  const activity = useQuery(fetchActivity);
 
   const balances = useMemo(
     () => new Map((summary.data?.groups ?? []).map((group) => [group.groupId, group.myBalance])),
@@ -111,7 +115,9 @@ export default function Dashboard() {
         {groups.error && <Failed className="lg:col-span-5" title="We couldn’t load your groups" error={groups.error} onRetry={groups.reload} />}
         {groups.data && <MyGroups groups={groups.data} balances={balances} />}
 
-        
+        {activity.loading && <Loading className="h-48 lg:col-span-7" label="Loading recent activity…" />}
+        {activity.error && <Failed className="lg:col-span-7" title="We couldn’t load recent activity" error={activity.error} onRetry={activity.reload} />}
+        {activity.data && <ActivityFeed activities={activity.data.activities} />}
       </div>
     </div>
   );
