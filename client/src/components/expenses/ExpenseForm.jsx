@@ -28,11 +28,11 @@ import {
 } from '../../utils/expenseForm';
 import { getErrorMessage, getFieldErrors } from '../../utils/apiError';
 
-const PREVIEW_DELAY = 400; // milliseconds to wait after typing stops before asking the server
+const PREVIEW_DELAY = 400; 
 
 const GENERAL_PREVIEW_KEYS = ['split', 'participants', 'amount', 'paidById', 'date', 'category', 'splitType', 'groupId'];
 
-const noGroups = async () => []; // when editing, the group is fixed, so there is no list to load
+const noGroups = async () => []; 
 
 function ErrorBanner({ children }) {
   return (
@@ -64,8 +64,6 @@ export default function ExpenseForm({ expense = null, initialGroupId = '' }) {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Load the chosen group's members. When adding, everyone is then ticked and I am the payer;
-  // when editing, the saved people and values are kept exactly as they were.
   const groupId = form.groupId;
   useEffect(() => {
     if (!groupId) return undefined;
@@ -137,8 +135,6 @@ export default function ExpenseForm({ expense = null, initialGroupId = '' }) {
 
   const amounts = Object.fromEntries((currentPreview?.preview?.splits ?? []).map((split) => [split.userId, split.amount]));
 
-  // Mistakes the person can fix: shown straight away for a value they have typed that is not
-  // valid, and for everything else once they have pressed the save button.
   const visibleClientErrors = {};
   if (!strict.ok) {
     for (const [key, message] of Object.entries(strict.errors)) {
@@ -188,7 +184,7 @@ export default function ExpenseForm({ expense = null, initialGroupId = '' }) {
   }
 
   function changeGroup(id) {
-    // Keep what was typed, but the people belong to the old group, so they are reset.
+   
     setForm((current) => ({
       ...emptyForm(id),
       description: current.description,
