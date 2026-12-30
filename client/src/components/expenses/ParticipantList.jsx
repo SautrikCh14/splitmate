@@ -9,8 +9,6 @@ const VALUE_FIELDS = {
   SHARES: { label: 'shares', placeholder: '1', suffix: 'shares' },
 };
 
-// Who is in the split, what each person types (for the methods that need it), and the amount
-// the server calculated for them. Nothing here does any money arithmetic.
 export default function ParticipantList({
   members,
   myUserId,
