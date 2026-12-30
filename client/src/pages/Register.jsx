@@ -70,7 +70,7 @@ export default function Register() {
           label="Full name"
           name="name"
           autoComplete="name"
-          placeholder="Alex Sharma"
+          placeholder="Levi Ackerman"
           value={values.name}
           onChange={handleChange}
           error={errors.name}
