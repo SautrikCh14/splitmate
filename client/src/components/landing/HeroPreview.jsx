@@ -1,16 +1,15 @@
 import Avatar from '../ui/Avatar';
 import Badge from '../ui/Badge';
 
-// Static sample data for marketing only. Real figures come from the API in the app.
 const expenses = [
-  { title: 'Beach shack dinner', payer: 'Alex', amount: '₹3,600.00' },
-  { title: 'Scooter rental', payer: 'Rahul', amount: '₹1,500.00' },
-  { title: 'Groceries', payer: 'Aman', amount: '₹900.00' },
+  { title: 'Beach shack dinner', payer: 'Eren', amount: '₹3,600.00' },
+  { title: 'Scooter rental', payer: 'Mikasa', amount: '₹1,500.00' },
+  { title: 'Groceries', payer: 'Armin', amount: '₹900.00' },
 ];
 
 const settlements = [
-  { from: 'Aman', to: 'Alex', amount: '₹1,100.00' },
-  { from: 'Rahul', to: 'Alex', amount: '₹500.00' },
+  { from: 'Armin', to: 'Eren', amount: '₹1,100.00' },
+  { from: 'Mikasa', to: 'Eren', amount: '₹500.00' },
 ];
 
 export default function HeroPreview() {
@@ -31,9 +30,9 @@ export default function HeroPreview() {
           <p className="mt-1 text-sm text-muted">You are owed, in total</p>
         </div>
                 <div className="flex -space-x-2">
-          <Avatar name="Alex Sharma" className="ring-2 ring-paper" />
-          <Avatar name="Rahul Verma" className="ring-2 ring-paper" />
-          <Avatar name="Aman Gupta" className="ring-2 ring-paper" />
+          <Avatar name="Eren Yeager" className="ring-2 ring-paper" />
+<Avatar name="Mikasa Ackerman" className="ring-2 ring-paper" />
+<Avatar name="Armin Arlert" className="ring-2 ring-paper" />
         </div>
       </div>
 
