@@ -5,7 +5,6 @@ import { formatMoney } from '../../utils/formatMoney';
 
 const headClass = 'px-3 py-2 text-left text-xs font-semibold uppercase tracking-widest text-muted';
 
-// On a narrow screen the table scrolls sideways inside its own box, so the page never does.
 export default function ExpenseTable({ expenses }) {
   return (
     <div className="overflow-x-auto">
