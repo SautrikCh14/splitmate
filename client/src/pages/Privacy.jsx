@@ -16,7 +16,8 @@ export default function Privacy() {
         </p>
       </Section>
       <Section title="What we do not do">
-        <p>There are no ads, no tracking and no analytics, and your data is never sold or shared with other companies.</p>
+        <p>There are no ads, no tracking and no analytics, and your data is never sold. To send verification and password reset
+          emails, your email address is passed to our email provider, Resend.</p>
       </Section>
       <Section title="Who can see your data">
         <p>
