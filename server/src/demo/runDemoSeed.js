@@ -15,7 +15,7 @@ export async function runDemoSeed({ prisma, hash, connect, plan, log = () => {} 
   const users = new Map();
   for (const spec of plan.users) {
     const created = await prisma.user.create({
-      data: { name: spec.name, email: spec.email, passwordHash },
+      data: { name: spec.name, email: spec.email, passwordHash, emailVerifiedAt: new Date() },
       select: { id: true },
     });
     users.set(spec.key, { ...spec, id: created.id });
