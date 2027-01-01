@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { toast } from 'sonner';
 import AuthLayout from '../components/auth/AuthLayout';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
+import ResendVerification from '../components/auth/ResendVerification';
 import { useAuth } from '../hooks/useAuth';
 import { validateRegister } from '../utils/authValidation';
 import { getErrorMessage, getFieldErrors } from '../utils/apiError';
@@ -19,6 +19,7 @@ export default function Register() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [sentTo, setSentTo] = useState('');
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -36,14 +37,30 @@ export default function Register() {
 
     setSubmitting(true);
     try {
-      await register(values);
-      toast.success('Account created. Welcome to SplitMate!');
+      const { email } = await register(values);
+      setSentTo(email);
     } catch (error) {
       const fieldErrors = getFieldErrors(error);
       if (Object.keys(fieldErrors).length > 0) setErrors(fieldErrors);
       else setFormError(getErrorMessage(error));
       setSubmitting(false);
     }
+  }
+
+  if (sentTo) {
+    return (
+      <AuthLayout
+        title="Check your email"
+        subtitle={`We sent a verification link to ${sentTo}. Open it, then log in. Check spam too.`}
+        footer={
+          <Link to="/login" className="font-medium text-accent-strong underline">
+            Go to log in
+          </Link>
+        }
+      >
+        <ResendVerification email={sentTo} />
+      </AuthLayout>
+    );
   }
 
   return (
