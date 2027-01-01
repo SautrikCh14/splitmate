@@ -196,7 +196,7 @@ flowchart TD
     style F fill:#16a34a,color:#fff,stroke:#15803d
     style G fill:#7c3aed,color:#fff,stroke:#6d28d9
     style H fill:#7c3aed,color:#fff,stroke:#6d28d9
-    ```
+```
 
 ## Deployment Architecture
 
@@ -230,7 +230,7 @@ flowchart TD
     style B fill:#2563eb,color:#fff
     style C fill:#16a34a,color:#fff
     style D fill:#7c3aed,color:#fff
-    ```
+```
 
 ## Screenshots
 
