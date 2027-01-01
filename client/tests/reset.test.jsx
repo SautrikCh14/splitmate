@@ -16,7 +16,7 @@ const apiError = (status, data) => Object.assign(new Error('x'), { response: { s
 const networkError = () => Object.assign(new Error('Network Error'), { request: {} });
 
 const TOKEN = 'a1'.repeat(32);
-const SERVER_MESSAGE = 'If that email belongs to an account, a reset link has been printed in the terminal where the server is running.';
+const SERVER_MESSAGE = 'If that email belongs to an account, we have sent a reset link to it.';
 
 function renderAt(url) {
   return render(
