@@ -49,7 +49,7 @@ export default function ForgotPassword() {
   } else if (sentMessage) {
     body = (
       <div role="status">
-        <h1 className="font-display text-2xl font-semibold">Check the server</h1>
+        <h1 className="font-display text-2xl font-semibold">Check your email</h1>
         <p className="mt-3 text-sm text-muted">{sentMessage}</p>
         <p className="mt-3 text-sm text-muted">The link works once and expires after 30 minutes.</p>
       </div>
@@ -59,7 +59,7 @@ export default function ForgotPassword() {
       <>
         <h1 className="font-display text-2xl font-semibold">Forgot your password?</h1>
         <p className="mt-2 text-sm text-muted">
-          Enter your email. While SplitMate is in development, the reset link is printed in the terminal where the server is running.
+          Enter your email. We’ll send you a link to reset it.
         </p>
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
           {banner && (
