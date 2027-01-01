@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { prisma } from '../config/db.js';
 import { AppError } from '../utils/AppError.js';
+import { sendResetEmail } from './emailService.js';
 import { buildResetLink, expiryFrom, generateToken, hashToken } from '../utils/resetToken.js';
 
 const BCRYPT_ROUNDS = 12;
@@ -21,7 +22,7 @@ export async function requestReset(email, now = new Date()) {
     }),
   ]);
 
-  console.log(`[dev] Password reset link for ${user.email}: ${buildResetLink(clientUrl(), token)}`);
+  sendResetEmail(user.email, buildResetLink(clientUrl(), token));
 }
 
 export async function resetPassword({ token, password }, now = new Date()) {
@@ -40,7 +41,12 @@ export async function resetPassword({ token, password }, now = new Date()) {
     });
     if (claimed.count !== 1) throw invalidLink();
 
-    await tx.user.update({ where: { id: user.id }, data: { passwordHash, tokenVersion: { increment: 1 } } });
+    await tx.user.update({ where: { id: user.id }, data: {
+      passwordHash,
+      tokenVersion: { increment: 1 },
+      // Using an emailed link also proves the address belongs to this person
+      emailVerifiedAt: user.emailVerifiedAt ?? now,
+    } });
     await tx.passwordResetToken.deleteMany({ where: { userId: user.id, id: { not: record.id } } });
   });
 }
