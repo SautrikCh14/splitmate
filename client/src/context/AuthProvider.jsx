@@ -41,11 +41,8 @@ export default function AuthProvider({ children }) {
     return loggedInUser;
   }, []);
 
-  const register = useCallback(async (values) => {
-    const newUser = await authService.register(values);
-    setUser(newUser);
-    return newUser;
-  }, []);
+  // Registering does not log in: the email has to be verified first
+  const register = useCallback((values) => authService.register(values), []);
 
   const logout = useCallback(async () => {
     await authService.logout();
