@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { prisma } from '../config/db.js';
 import { AppError } from '../utils/AppError.js';
+import { issueVerification } from './verificationService.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -24,7 +25,8 @@ export async function registerUser({ name, email, password }) {
 
   try {
     const user = await prisma.user.create({ data: { name, email, passwordHash } });
-    return { user: toPublicUser(user), tokenVersion: user.tokenVersion };
+    await issueVerification(user);
+    return { user: toPublicUser(user) };
   } catch (error) {
     if (error.code === 'P2002') {
       throw new AppError(409, 'An account with this email already exists', {
@@ -41,6 +43,10 @@ export async function loginUser({ email, password }) {
 
   if (!user || user.deletedAt || !passwordMatches) {
     throw new AppError(401, 'Invalid email or password');
+  }
+  // Checked after the password, so this does not reveal which emails have accounts
+  if (!user.emailVerifiedAt) {
+    throw new AppError(403, 'Please verify your email before logging in. Check your inbox and spam folder.');
   }
   return { user: toPublicUser(user), tokenVersion: user.tokenVersion };
 }
