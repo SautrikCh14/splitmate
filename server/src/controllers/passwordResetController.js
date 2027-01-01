@@ -1,7 +1,7 @@
 import * as passwordResetService from '../services/passwordResetService.js';
 
 export const REQUEST_MESSAGE =
-  'If that email belongs to an account, a reset link has been printed in the terminal where the server is running.';
+  'If that email belongs to an account, we have sent a reset link to it.';
 
 export async function forgotPassword(req, res) {
   await passwordResetService.requestReset(req.body.email);
