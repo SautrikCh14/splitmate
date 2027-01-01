@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import AuthLayout from '../components/auth/AuthLayout';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
+import ResendVerification from '../components/auth/ResendVerification';
 import { useAuth } from '../hooks/useAuth';
 import { validateLogin } from '../utils/authValidation';
 import { getErrorMessage, getFieldErrors } from '../utils/apiError';
@@ -13,6 +14,7 @@ export default function Login() {
   const [remember, setRemember] = useState(false);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
+  const [unverified, setUnverified] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   function handleChange(event) {
@@ -24,6 +26,7 @@ export default function Login() {
   async function handleSubmit(event) {
     event.preventDefault();
     setFormError('');
+    setUnverified(false);
 
     const found = validateLogin(values);
     setErrors(found);
@@ -34,6 +37,7 @@ export default function Login() {
       // On success the AuthProvider stores the user and the route guard moves us onward.
       await login({ email: values.email, password: values.password, remember });
     } catch (error) {
+      setUnverified(error.response?.status === 403);
       const fieldErrors = getFieldErrors(error);
       if (Object.keys(fieldErrors).length > 0) setErrors(fieldErrors);
       else setFormError(getErrorMessage(error));
@@ -60,6 +64,8 @@ export default function Login() {
             {formError}
           </p>
         )}
+
+        {unverified && <ResendVerification email={values.email} />}
 
         <Input
           label="Email"
@@ -92,11 +98,9 @@ export default function Login() {
     Remember me
   </label>
 
-  {import.meta.env.DEV && (
-    <Link to="/forgot-password" className="text-sm font-medium text-accent-strong underline">
-      Forgot your password?
-    </Link>
-  )}
+  <Link to="/forgot-password" className="text-sm font-medium text-accent-strong underline">
+    Forgot your password?
+  </Link>
 </div>
 
         <Button type="submit" size="lg" className="w-full" loading={submitting}>
