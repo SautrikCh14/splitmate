@@ -41,6 +41,10 @@ export default function AuthProvider({ children }) {
     return loggedInUser;
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential) => {
+    setUser(await authService.googleSignIn(credential));
+  }, []);
+
   // Registering does not log in: the email has to be verified first
   const register = useCallback((values) => authService.register(values), []);
 
@@ -64,8 +68,8 @@ export default function AuthProvider({ children }) {
   }, [navigate]);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, updateUser, signOutLocally }),
-    [user, loading, login, register, logout, updateUser, signOutLocally]
+    () => ({ user, loading, login, loginWithGoogle, register, logout, updateUser, signOutLocally }),
+    [user, loading, login, loginWithGoogle, register, logout, updateUser, signOutLocally]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
