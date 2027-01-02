@@ -4,6 +4,7 @@ import AuthLayout from '../components/auth/AuthLayout';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 import ResendVerification from '../components/auth/ResendVerification';
+import GoogleButton from '../components/auth/GoogleButton';
 import { useAuth } from '../hooks/useAuth';
 import { validateLogin } from '../utils/authValidation';
 import { getErrorMessage, getFieldErrors } from '../utils/apiError';
@@ -107,6 +108,7 @@ export default function Login() {
           Log in
         </Button>
       </form>
+      <GoogleButton />
     </AuthLayout>
   );
 }
