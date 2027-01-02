@@ -20,7 +20,7 @@ let counter = 0;
 export async function createUser(app, name = 'Test User') {
   counter += 1;
   const email = `user${counter}@example.com`;
-  const user = await prisma.user.create({ data: { name, email, passwordHash: TEST_HASH } });
+  const user = await prisma.user.create({ data: { name, email, passwordHash: TEST_HASH, emailVerifiedAt: new Date() } });
 
   const agent = request.agent(app);
   await agent.post('/api/auth/login').send({ email, password: TEST_PASSWORD });
