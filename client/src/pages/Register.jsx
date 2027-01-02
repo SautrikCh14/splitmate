@@ -4,6 +4,7 @@ import AuthLayout from '../components/auth/AuthLayout';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 import ResendVerification from '../components/auth/ResendVerification';
+import GoogleButton from '../components/auth/GoogleButton';
 import { useAuth } from '../hooks/useAuth';
 import { validateRegister } from '../utils/authValidation';
 import { getErrorMessage, getFieldErrors } from '../utils/apiError';
@@ -126,6 +127,7 @@ export default function Register() {
           Create account
         </Button>
       </form>
+      <GoogleButton />
     </AuthLayout>
   );
 }
