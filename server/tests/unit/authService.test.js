@@ -14,12 +14,14 @@ vi.mock('bcrypt', () => ({
   },
 }));
 
+vi.mock('../../src/services/verificationService.js', () => ({ issueVerification: async () => {} }));
+
 vi.mock('../../src/config/db.js', () => ({
   prisma: {
     user: {
       create: async ({ data }) => {
         if ([...db.users.values()].some((u) => u.email === data.email)) throw Object.assign(new Error('unique'), { code: 'P2002' });
-        const row = { id: `u${db.seq++}`, tokenVersion: 0, deletedAt: null, avatar: null, preferredCurrency: 'INR', theme: 'SYSTEM', notificationPrefs: null, createdAt: new Date(), ...data };
+        const row = { id: `u${db.seq++}`, tokenVersion: 0, deletedAt: null, emailVerifiedAt: new Date(), avatar: null, preferredCurrency: 'INR', theme: 'SYSTEM', notificationPrefs: null, createdAt: new Date(), ...data };
         db.users.set(row.id, row);
         return { ...row };
       },
@@ -45,9 +47,8 @@ beforeEach(() => {
 });
 
 describe('registering', () => {
-  it('gives back the public details and the session number, never the password hash', async () => {
+  it('gives back the public details never the password hash', async () => {
     const result = await registerUser({ name: 'Alex', email: 'alex@example.com', password: 'OldPassw0rd' });
-    expect(result.tokenVersion).toBe(0);
     expect(result.user).toMatchObject({ id: 'u1', name: 'Alex', email: 'alex@example.com' });
     expect(JSON.stringify(result.user)).not.toMatch(/hashed|passwordHash|tokenVersion/);
     expect(db.users.get('u1').passwordHash).toBe('hashed:OldPassw0rd');
