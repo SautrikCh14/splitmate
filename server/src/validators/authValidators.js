@@ -37,3 +37,7 @@ export const verifyEmailSchema = z.strictObject({
 export const resendSchema = z.strictObject({
   email: z.string('Enter your email').trim().toLowerCase().email('Enter a valid email address'),
 });
+
+export const googleSchema = z.strictObject({
+  credential: z.string('Google sign-in failed').min(1, 'Google sign-in failed').max(4000, 'Google sign-in failed'),
+});
