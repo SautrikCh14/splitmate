@@ -29,3 +29,11 @@ export const loginSchema = z.object({
   password: z.string('Enter your password').min(1, 'Enter your password').max(200, 'Password is too long'),
   remember: z.boolean().optional().default(false),
 });
+
+export const verifyEmailSchema = z.strictObject({
+  token: z.string('This verification link is invalid or has expired').regex(/^[a-f0-9]{64}$/, 'This verification link is invalid or has expired'),
+});
+
+export const resendSchema = z.strictObject({
+  email: z.string('Enter your email').trim().toLowerCase().email('Enter a valid email address'),
+});
