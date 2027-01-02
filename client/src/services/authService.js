@@ -38,3 +38,8 @@ export async function resendVerification(email) {
   const { data } = await api.post('/auth/resend-verification', { email });
   return data.message;
 }
+
+export async function googleSignIn(credential) {
+  const { data } = await api.post('/auth/google', { credential });
+  return data.user;
+}
