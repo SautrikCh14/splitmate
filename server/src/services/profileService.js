@@ -80,6 +80,7 @@ export async function deleteAccount(actor, input) {
         name: 'Deleted user',
         email: `deleted-${actor.id}@deleted.invalid`,
         passwordHash: unusableHash,
+        googleId: null,
         deletedAt: new Date(),
       },
     }),
