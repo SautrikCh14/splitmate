@@ -1,4 +1,5 @@
 import { registerUser, loginUser, signOutEverywhere } from '../services/authService.js';
+import { loginWithGoogle } from '../services/googleAuthService.js';
 import { resendVerification, verifyEmail } from '../services/verificationService.js';
 import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
 
@@ -36,4 +37,10 @@ export async function verify(req, res) {
 export async function resend(req, res) {
   await resendVerification(req.body.email);
   res.json({ message: 'If that account still needs verifying, we have sent a new link.' });
+}
+
+export async function google(req, res) {
+  const { user, tokenVersion } = await loginWithGoogle(req.body.credential);
+  setAuthCookie(res, { userId: user.id, tokenVersion }, false);
+  res.json({ user });
 }
