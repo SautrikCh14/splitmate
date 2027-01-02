@@ -15,6 +15,15 @@ const validUser = {
 
 const cookieHeader = (res) => res.headers['set-cookie']?.find((c) => c.startsWith('splitmate_token='));
 
+const verify = () => prisma.user.updateMany({ data: { emailVerifiedAt: new Date() } });
+
+// Registers, verifies and logs in, returning the login response
+async function signUp(agent = request(app)) {
+  await request(app).post('/api/auth/register').send(validUser);
+  await verify();
+  return agent.post('/api/auth/login').send({ email: validUser.email, password: validUser.password });
+}
+
 beforeEach(async () => {
   await resetDatabase();
 });
@@ -25,17 +34,13 @@ afterAll(async () => {
 });
 
 describe('POST /api/auth/register', () => {
-  it('creates an account, returns the user and sets a secure cookie', async () => {
+  it('creates an unverified account and does not log in', async () => {
     const res = await request(app).post('/api/auth/register').send(validUser);
 
     expect(res.status).toBe(201);
-    expect(res.body.user).toMatchObject({ name: 'Alex Sharma', email: 'alex@example.com' });
-    expect(res.body.user.id).toBeTruthy();
-
-    const cookie = cookieHeader(res);
-    expect(cookie).toMatch(/HttpOnly/i);
-    expect(cookie).toMatch(/SameSite=Lax/i);
-    expect(cookie).not.toMatch(/Max-Age|Expires/i); // session cookie by default
+    expect(res.body.email).toBe('alex@example.com');
+    expect(cookieHeader(res)).toBeUndefined();
+    expect((await prisma.user.findFirst()).emailVerifiedAt).toBeNull();
   });
 
   it('never exposes the password or its hash', async () => {
@@ -61,7 +66,7 @@ describe('POST /api/auth/register', () => {
       .send({ ...validUser, email: '  Alex@Example.COM ' });
 
     expect(res.status).toBe(201);
-    expect(res.body.user.email).toBe('alex@example.com');
+    expect(res.body.email).toBe('alex@example.com');
   });
 
   it('rejects a duplicate email, even in a different case', async () => {
@@ -116,6 +121,7 @@ describe('POST /api/auth/register', () => {
 describe('POST /api/auth/login', () => {
   beforeEach(async () => {
     await request(app).post('/api/auth/register').send(validUser);
+    await verify();
   });
 
   it('logs in with correct credentials', async () => {
@@ -149,6 +155,12 @@ describe('POST /api/auth/login', () => {
     expect(cookieHeader(wrongPassword)).toBeUndefined();
   });
 
+  it('uses a secure session cookie by default', async () => {
+    const res = await request(app).post('/api/auth/login').send({ email: validUser.email, password: validUser.password });
+    expect(cookieHeader(res)).toMatch(/SameSite=Lax/i);
+    expect(cookieHeader(res)).not.toMatch(/Max-Age|Expires/i);
+  });
+
   it('sets a 30-day cookie when "remember me" is on', async () => {
     const res = await request(app)
       .post('/api/auth/login')
@@ -174,7 +186,7 @@ describe('protected routes, GET /api/auth/me', () => {
 
   it('returns the user for a logged-in session', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/auth/register').send(validUser);
+    await signUp(agent);
     const res = await agent.get('/api/auth/me');
 
     expect(res.status).toBe(200);
@@ -183,7 +195,7 @@ describe('protected routes, GET /api/auth/me', () => {
   });
 
   it('rejects a forged token signed with the wrong secret', async () => {
-    const created = await request(app).post('/api/auth/register').send(validUser);
+    const created = await signUp();
     const forged = jwt.sign({}, 'a-completely-different-secret-value-1234', {
       subject: created.body.user.id,
       algorithm: 'HS256',
@@ -193,7 +205,7 @@ describe('protected routes, GET /api/auth/me', () => {
   });
 
   it('rejects an expired token', async () => {
-    const created = await request(app).post('/api/auth/register').send(validUser);
+    const created = await signUp();
     const expired = jwt.sign({}, env.JWT_SECRET, {
       subject: created.body.user.id,
       algorithm: 'HS256',
@@ -204,7 +216,7 @@ describe('protected routes, GET /api/auth/me', () => {
   });
 
   it('rejects an unsigned (alg: none) token', async () => {
-    const created = await request(app).post('/api/auth/register').send(validUser);
+    const created = await signUp();
     const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
     const body = Buffer.from(JSON.stringify({ sub: created.body.user.id })).toString('base64url');
     const res = await request(app).get('/api/auth/me').set('Cookie', `splitmate_token=${header}.${body}.`);
@@ -213,7 +225,7 @@ describe('protected routes, GET /api/auth/me', () => {
 
   it('stops working once the account is deleted', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/auth/register').send(validUser);
+    await signUp(agent);
     await prisma.user.update({ where: { email: 'alex@example.com' }, data: { deletedAt: new Date() } });
     const res = await agent.get('/api/auth/me');
     expect(res.status).toBe(401);
@@ -223,7 +235,7 @@ describe('protected routes, GET /api/auth/me', () => {
 describe('POST /api/auth/logout', () => {
   it('clears the cookie so the session ends', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/auth/register').send(validUser);
+    await signUp(agent);
     expect((await agent.get('/api/auth/me')).status).toBe(200);
 
     const out = await agent.post('/api/auth/logout');
