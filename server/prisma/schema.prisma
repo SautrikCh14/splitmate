@@ -86,6 +86,7 @@ model User {
   notificationsLastReadAt DateTime?
   deletedAt               DateTime? // set when an account is anonymised
   emailVerifiedAt         DateTime?
+  googleId                String?   @unique
   tokenVersion            Int       @default(0)
   createdAt               DateTime  @default(now())
   updatedAt               DateTime  @updatedAt
