@@ -22,6 +22,7 @@ export function buildResetLink(baseUrl, token) {
   return `${baseUrl.replace(/\/+$/, '')}/reset-password?token=${token}`;
 }
 
-export function isResetEnabled(nodeEnv) {
-  return nodeEnv !== 'production';
+// In production, reset needs an email service
+export function isResetEnabled(nodeEnv, env = process.env) {
+  return nodeEnv !== 'production' || Boolean(env.RESEND_API_KEY && env.EMAIL_FROM);
 }
